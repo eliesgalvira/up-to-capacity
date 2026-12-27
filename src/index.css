@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-400-italic.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-600-normal.woff2')
+    format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2')
+    format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Mono';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2')
+    format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Mono';
+  src: url('/fonts/atkinson-hyperlegible-mono-latin-600-normal.woff2')
+    format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --page: #edf2e4;
+  --sheet: #fbfcf7;
+  --tint: #e2e9d6;
+  --ink: #15211b;
+  --soft: #4c5a51;
+  --line: #cbd5bd;
+  --line-strong: #91a088;
+  --rate: #2f55d4;
+  --rate-ink: #2746b4;
+  --rate-wash: #dfe6fb;
+  --loss: #d2451e;
+  --loss-ink: #a93312;
+  --loss-wash: #fae3da;
+  --power: #1a8a62;
+  --power-ink: #116748;
+  --power-wash: #d3ecdf;
+  --peer: #a0408f;
+  --peer-ink: #86317a;
+  --peer-wash: #f3e0ef;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0d120f;
+  --sheet: #141a16;
+  --tint: #1f2822;
+  --ink: #eaf0e3;
+  --soft: #a5b3a6;
+  --line: #2c372f;
+  --line-strong: #64746a;
+  --rate: #6c8cf5;
+  --rate-ink: #9db3fb;
+  --rate-wash: #1d2849;
+  --loss: #e8683f;
+  --loss-ink: #f59a7b;
+  --loss-wash: #3c2017;
+  --power: #2fa37a;
+  --power-ink: #6bcfa8;
+  --power-wash: #14362a;
+  --peer: #c566b4;
+  --peer-ink: #e2a0d6;
+  --peer-wash: #3a2036;
+}
+
+@theme inline {
+  --font-sans: 'Atkinson Next', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Atkinson Mono', ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-sheet: var(--sheet);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-rate: var(--rate);
+  --color-rate-ink: var(--rate-ink);
+  --color-rate-wash: var(--rate-wash);
+  --color-loss: var(--loss);
+  --color-loss-ink: var(--loss-ink);
+  --color-loss-wash: var(--loss-wash);
+  --color-power: var(--power);
+  --color-power-ink: var(--power-ink);
+  --color-power-wash: var(--power-wash);
+  --color-peer: var(--peer);
+  --color-peer-ink: var(--peer-ink);
+  --color-peer-wash: var(--peer-wash);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-weight: 700;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--rate);
+    outline-offset: 2px;
+  }
+  button,
+  summary,
+  select,
+  input[type='range'] {
+    cursor: pointer;
+  }
+  .katex {
+    font-size: 1.06em;
+  }
+  .katex-display {
+    /* KaTeX's own sheet is outside the layers and would win. */
+    margin: 0 !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .prose-link {
+    color: var(--rate-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .prose-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .lesson-body > * + * {
+    margin-top: 1.15rem;
+  }
+  .scroll-x {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .chart text {
+    fill: var(--soft);
+    font-size: 13px;
+    font-family: var(--font-sans);
+  }
+  .chart .num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .chart .label {
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .chart .m {
+    font-family: KaTeX_Math, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 1.14em;
+  }
+  .chart .r {
+    font-family: KaTeX_Main, 'Times New Roman', serif;
+    font-size: 1.1em;
+  }
+  .slider {
+    appearance: none;
+    width: 100%;
+    height: 1.75rem;
+    background: transparent;
+    touch-action: pan-y;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      var(--ink) var(--fill, 50%),
+      var(--line-strong) var(--fill, 50%)
+    );
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+  .slider::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: var(--sheet);
+    border: 5px solid var(--ink);
+  }
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--sheet);
+    border: 5px solid var(--ink);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary {
+    list-style: none;
+  }
+  details[open] > summary .chevron {
+    transform: rotate(90deg);
+  }
+}

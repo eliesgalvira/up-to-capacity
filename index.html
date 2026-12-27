@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      ;(function () {
+        var m = document.cookie.match(/(?:^|;\s*)theme=(light|dark)(?:;|$)/)
+        document.documentElement.dataset.theme = m
+          ? m[1]
+          : matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+      })()
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Interactive lessons and exam-style problems on channel capacity, fading channels and multiuser wireless systems."
+    />
+    <meta property="og:title" content="Up to Capacity" />
+    <meta
+      property="og:description"
+      content="How many bits can a wireless link carry? Twelve interactive lessons, from entropy to opportunistic scheduling."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>Up to Capacity</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

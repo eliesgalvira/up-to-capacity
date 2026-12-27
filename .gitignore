@@ -1,0 +1,7 @@
+node_modules/
+dist/
+shots/
+coverage/
+.vite/
+*.local
+.vercel
