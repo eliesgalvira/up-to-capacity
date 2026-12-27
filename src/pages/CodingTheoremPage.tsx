@@ -82,13 +82,13 @@ export function CodingTheoremPage() {
                 title="The random coding argument"
                 steps={[
                   {
-                    say: r`Draw $2^{NR}$ codewords at random with the best input distribution. The receiver looks for the only codeword that is jointly typical with what arrived.`,
+                    say: r`Draw $2^{NR}$ codewords at random with the best input distribution. The receiver looks for the only codeword that fits what arrived: $\frac1N\log_2\frac{p(\mathbf y|\mathbf x)}{p(\mathbf y)}\ge I(X;Y)-\delta$. For the right codeword that average settles at $I(X;Y)$.`,
                   },
                   {
                     say: r`The right codeword fails that test with a probability $\epsilon_N$ that goes to 0, by the law of large numbers.`,
                   },
                   {
-                    say: r`A wrong codeword is independent of the received word. It passes by accident with probability at most $2^{-N(I(X;Y)-\delta)}$, where $\delta$ is the tolerance of the test.`,
+                    say: r`A wrong codeword is independent of the received word. It passes by accident with probability at most $2^{-N(I(X;Y)-\delta)}$.`,
                   },
                   {
                     say: 'Add both kinds of failure, with one accident for each wrong codeword.',

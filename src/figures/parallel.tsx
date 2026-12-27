@@ -388,7 +388,11 @@ export function MimoFigure() {
                   <SvgText
                     className="label"
                     x={clamp(d[0] * (r + 26), 24 - width / 4, width / 4 - 24)}
-                    y={-d[1] * (r + 26) + 4}
+                    y={clamp(
+                      -d[1] * (r + 26) + 4,
+                      12 - panel / 2,
+                      panel / 2 - 6,
+                    )}
                     textAnchor="middle"
                   >
                     {`$σ_${i + 1} u_${i + 1}$`}

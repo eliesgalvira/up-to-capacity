@@ -298,7 +298,7 @@ export function HardDecisionFigure() {
         title="Rates of antipodal signalling against SNR"
         height={290}
         x={{ min: -15, max: 12, label: 'SNR, dB' }}
-        y={{ min: 0, max: 1.6, label: 'Bits per real channel use' }}
+        y={{ min: 0, max: 2.1, label: 'Bits per real channel use' }}
         readX={(v) => `${fix(v, 1)} dB`}
         series={[
           {

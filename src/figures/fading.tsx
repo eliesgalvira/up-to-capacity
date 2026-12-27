@@ -119,7 +119,10 @@ export function TraceFigure() {
   const doppler = ((speed / 3.6) * carrier * 1e9) / 3e8
   const cycles = doppler * 0.2
   const snr = fromDb(snrDb)
-  const trace = useMemo(() => fadingTrace(800, cycles, seed), [cycles, seed])
+  const trace = useMemo(
+    () => fadingTrace(801, cycles * (801 / 800), seed),
+    [cycles, seed],
+  )
   const points = trace.map(
     (e, i): Point => [i / 4, Math.max(-38, snrDb + toDb(e + 1e-9))],
   )
@@ -236,6 +239,7 @@ export function RegimeFigure() {
   const rows = Math.max(2.5, inBand * 1.12)
   const cw = (width - 2) / columns
   const ch = (h - 30) / rows
+  const tall = Math.max(4, inBand * ch - 1)
   const gap = Math.min(2, cw / 5, ch / 5)
   const cells = Array.from({ length: Math.ceil(columns) }, (_, i) =>
     Array.from({ length: Math.ceil(rows) }, (_, j) => ({
@@ -339,9 +343,9 @@ export function RegimeFigure() {
             ))}
             <rect
               x={2}
-              y={Math.max(2, h - 30 - inBand * ch)}
-              width={Math.min(width - 4, inTime * cw)}
-              height={Math.min(h - 32, inBand * ch) - 1}
+              y={h - 31 - tall}
+              width={Math.max(4, inTime * cw)}
+              height={tall}
               fill="none"
               stroke="var(--ink)"
               strokeWidth="3"

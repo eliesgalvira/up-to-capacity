@@ -6,6 +6,7 @@ import {
   chooser,
   isCorrect,
   parseAnswer,
+  type Problem,
   type ProblemPart,
 } from '@/content/problem-types.ts'
 import { PROBLEMS } from '@/content/problems.ts'
@@ -198,6 +199,17 @@ function Part({
   )
 }
 
+/** The next set whose statement differs, since few givens can repeat. */
+function nextSet(problem: Problem, set: number): number {
+  const statement = (n: number) => problem.build(chooser(n)).statement.join()
+  const now = statement(set)
+  let next = set + 1
+  while (next < set + 100 && statement(next) === now) {
+    next += 1
+  }
+  return next
+}
+
 export function ProblemPage() {
   const { id } = useParams()
   const [params, setParams] = useSearchParams()
@@ -235,7 +247,7 @@ export function ProblemPage() {
       <div className="mt-5 mb-8">
         <Button
           onClick={() => {
-            setParams({ set: String(set + 1) })
+            setParams({ set: String(nextSet(problem, set)) })
           }}
         >
           New numbers

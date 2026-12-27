@@ -356,7 +356,7 @@ export function TypicalSetFigure() {
             label="Tolerance $\delta$"
             value={delta}
             min={0.02}
-            max={0.4}
+            max={0.2}
             step={0.01}
             format={(v) => `${fix(v)} bits`}
             onChange={setDelta}

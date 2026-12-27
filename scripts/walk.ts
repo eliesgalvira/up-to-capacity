@@ -149,6 +149,7 @@ function listen(page: Page): () => Array<string> {
 
 let controls = 0
 let answers = 0
+let readings = 0
 
 const visits = SIZES.flatMap((size) =>
   (['light', 'dark'] as const).map((colorScheme) => ({ size, colorScheme })),
@@ -219,6 +220,39 @@ await Promise.all(
           report(`${where}, slider "${label}" at ${key}`, [
             ...drain(),
             ...(await page.evaluate(inspect)),
+          ])
+        }
+      }
+      // All sliders at the same end at once.
+      for (const key of ['Home', 'End']) {
+        for (let i = 0; i < (await sliders.count()); i += 1) {
+          await sliders.nth(i).press(key)
+        }
+        report(`${where}, every slider at ${key}`, [
+          ...drain(),
+          ...(await page.evaluate(inspect)),
+        ])
+      }
+      // The reading under the pointer must stay on the page.
+      const plots = page.locator('main svg.chart rect[style*="touch-action"]')
+      for (let i = 0; i < (await plots.count()); i += 1) {
+        await plots.nth(i).scrollIntoViewIfNeeded()
+        const box = await plots.nth(i).boundingBox()
+        for (const share of box === null ? [] : [0.02, 0.4, 0.55, 0.98]) {
+          await page.mouse.move(
+            (box?.x ?? 0) + share * (box?.width ?? 0),
+            (box?.y ?? 0) + 40,
+          )
+          const reading = page.locator('main .pointer-events-none.absolute')
+          const tip =
+            (await reading.count()) === 0 ? null : await reading.boundingBox()
+          readings += tip === null ? 0 : 1
+          report(`${where}, chart ${i} at ${share}`, [
+            ...drain(),
+            ...(await page.evaluate(inspect)),
+            ...(tip !== null && (tip.x < 0 || tip.x + tip.width > size.width)
+              ? ['reading leaves the page']
+              : []),
           ])
         }
       }
@@ -319,6 +353,6 @@ await Promise.all(
 await browser.close()
 await server?.close()
 console.log(
-  `${controls} control changes and ${answers} typed answers, ${problems.length} problems`,
+  `${controls} control changes, ${readings} chart readings and ${answers} typed answers, ${problems.length} problems`,
 )
 process.exitCode = problems.length === 0 ? 0 : 1

@@ -125,7 +125,7 @@ export function FadingPage() {
                 steps={[
                   {
                     say: r`Set the outage equal to $\varepsilon$.`,
-                    tex: r`F\!\left(\frac{2^{R}-1}{\gamma}\right)=\varepsilon`,
+                    tex: r`F_\beta\!\left(\frac{2^{R}-1}{\gamma}\right)=\varepsilon`,
                   },
                   {
                     say: 'Invert the distribution and solve for the rate.',

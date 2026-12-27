@@ -976,7 +976,7 @@ export function SchedulerFigure() {
     >
       <Chart
         title="SNR of two fading users over time and the user served"
-        x={{ min: 0, max: shown, label: 'Slot' }}
+        x={{ min: 0, max: shown - 1, label: 'Slot', discrete: true }}
         y={{ min: -20, max: 25, label: 'SNR, dB' }}
         readX={(v) => `slot ${Math.round(v)}`}
         readY={(v) => `${fix(v, 1)} dB`}
@@ -996,8 +996,11 @@ export function SchedulerFigure() {
           Array.from({ length: shown }, (_, n) => (
             <rect
               key={n}
-              x={s.x(n)}
-              width={(s.right - s.left) / shown + 0.4}
+              x={Math.max(s.left, s.x(n - 0.5))}
+              width={
+                Math.min(s.right, s.x(n + 0.5) + 0.4) -
+                Math.max(s.left, s.x(n - 0.5))
+              }
               y={s.bottom - 11}
               height={11}
               fill={run.chosen[from + n] === 0 ? 'var(--rate)' : 'var(--peer)'}

@@ -102,14 +102,14 @@ export function CompressionPage() {
             <>
               <P>{r`Apply the same law to information. A sequence of $N$ independent symbols has`}</P>
               <Eq>{r`\frac1N\log\frac{1}{p(\mathbf x)}=\frac1N\sum_{n=1}^N\log\frac1{p(x_n)}\;\longrightarrow\;H(X)`}</Eq>
-              <P>{r`So nearly every sequence you will ever see has probability close to $2^{-NH(X)}$. Those are the **typical** sequences. Fix a tolerance $\delta$: a sequence is typical if $p(\mathbf x)=2^{-N(H(X)\pm\delta)}$. Together they have almost all the probability, so there must be about $2^{NH(X)}$ of them, again up to a factor $2^{\pm N\delta}$.`}</P>
+              <P>{r`So nearly every sequence you will ever see has probability close to $2^{-NH(X)}$. Those are the **typical** sequences. To be precise, fix a small tolerance $\delta$ and call a sequence typical if $\frac1N\log_2\frac1{p(\mathbf x)}$ lies within $\delta$ of $H(X)$. For large $N$ the typical sequences have almost all the probability, so there must be about $2^{NH(X)}$ of them, up to a factor $2^{\pm N\delta}$.`}</P>
               <Result
                 name="Asymptotic equipartition"
                 tex={r`p(\mathbf x)\approx 2^{-NH(X)},\qquad \text{number of typical sequences}\approx 2^{NH(X)}`}
-                when={r`For large $N$ and a memoryless source. If $H(X)<\log_2 N_x$, the typical sequences are a vanishing share of all $N_x^N$ sequences.`}
+                when={r`For a memoryless source, large $N$ and small $\delta$. If $\delta$ is smaller than $\log_2N_x-H(X)$, the typical sequences are a vanishing share of all $N_x^N$ sequences.`}
               />
               <TypicalSetFigure />
-              <Slip>{r`The most likely sequence is usually not typical. With $\Pr(1)=0.2$ the single most likely sequence is all zeros, and you will practically never see it when $N$ is large.`}</Slip>
+              <Slip>{r`The most likely sequence is usually not typical. With $\Pr(1)=0.2$ and a small $\delta$ the single most likely sequence is all zeros, and you will practically never see it when $N$ is large.`}</Slip>
             </>
           ),
         },
@@ -121,12 +121,13 @@ export function CompressionPage() {
               <P>{r`Now build a code that anyone can analyse:`}</P>
               <List
                 items={[
-                  r`If the sequence is typical, send a 0 and then its index in the list of typical sequences, about $NH(X)$ bits.`,
-                  r`Otherwise send a 1 and then the raw sequence, $N\log_2 N_x$ bits.`,
+                  r`If the sequence is typical, send a 0 and then its index in the list of typical sequences, at most $N(H(X)+\delta)+1$ bits.`,
+                  r`Otherwise send a 1 and then the raw sequence, at most $N\log_2 N_x+1$ bits.`,
                 ]}
               />
-              <P>{r`Nothing is ever lost, and the average rate is`}</P>
-              <Eq>{r`\begin{aligned}\frac{\bar L}{N}\approx H(X)&+\frac1N+\Pr(\text{not typical})\\&\cdot\big(\log_2N_x-H(X)\big)\;\longrightarrow\;H(X)\end{aligned}`}</Eq>
+              <P>{r`Nothing is ever lost, and the average rate satisfies`}</P>
+              <Eq>{r`\begin{aligned}\frac{\bar L}{N}\le H(X)&+\delta+\frac2N\\&+\Pr(\text{not typical})\,\log_2N_x\end{aligned}`}</Eq>
+              <P>{r`As $N$ grows the last two terms vanish, and $\delta$ can be as small as you like.`}</P>
               <Result
                 name="Source coding theorem"
                 tex={r`\begin{aligned}\text{rate}>H(X)&:\ \text{lossless compression is possible}\\\text{rate}<H(X)&:\ \text{it is not}\end{aligned}`}

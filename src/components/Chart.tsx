@@ -402,20 +402,24 @@ export function Chart({
             className="pointer-events-none absolute z-10 rounded-md border border-line-strong bg-sheet px-2.5 py-1.5 text-[0.82rem] leading-snug"
             style={{
               top: top + 4,
+              // On the roomier side of the crosshair, and never past the edge.
               ...(scale.x(hover) > width / 2
                 ? { right: width - scale.x(hover) + 10 }
                 : { left: scale.x(hover) + 10 }),
-              maxWidth: '15rem',
+              maxWidth: Math.min(
+                250,
+                Math.max(scale.x(hover), width - scale.x(hover)) - 10,
+              ),
             }}
           >
             <div className="font-mono text-soft">{formatX(hover)}</div>
             {hits.map((s) => (
               <div key={s.name} className="flex items-center gap-2">
                 <LegendSwatch tone={s.tone} dash={s.dash} />
-                <span className="font-mono font-semibold">
+                <span className="font-mono font-semibold whitespace-nowrap">
                   {readY(s.value)}
                 </span>
-                <span className="truncate">
+                <span className="min-w-0 truncate">
                   <T>{s.name}</T>
                 </span>
               </div>

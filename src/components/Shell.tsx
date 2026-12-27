@@ -1,5 +1,11 @@
 import { useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigationType,
+} from 'react-router-dom'
 import { toggleTheme, useTheme } from '@/lib/theme.ts'
 
 function Mark() {
@@ -46,15 +52,38 @@ const NAV = [
   { to: '/formulas', name: 'Formulas' },
 ]
 
+/** Back and forward keep the browser's own position. */
 function ScrollToTarget() {
   const { pathname, hash } = useLocation()
+  const type = useNavigationType()
   useEffect(() => {
     if (hash === '') {
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    } else {
-      document.getElementById(hash.slice(1))?.scrollIntoView()
+      if (type !== 'POP') {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+      return undefined
     }
-  }, [pathname, hash])
+    const target = document.getElementById(hash.slice(1))
+    if (type !== 'POP') {
+      target?.scrollIntoView()
+      return undefined
+    }
+    // Opened from outside: the page still moves until its fonts are in.
+    let wanted = true
+    target?.scrollIntoView({ behavior: 'instant' })
+    const again = async () => {
+      await document.fonts.ready
+      requestAnimationFrame(() => {
+        if (wanted) {
+          target?.scrollIntoView({ behavior: 'instant' })
+        }
+      })
+    }
+    again().catch(() => undefined)
+    return () => {
+      wanted = false
+    }
+  }, [pathname, hash, type])
   return null
 }
 

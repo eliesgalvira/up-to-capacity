@@ -666,7 +666,7 @@ export const PART_ONE: ReadonlyArray<Problem> = [
             solution: [
               {
                 say: 'The wideband limit is',
-                tex: r`\frac{P}{N_0\ln2}=\frac{${n(power)}}{0.693}=${n(limit)}\ \text{Mbit/s}`,
+                tex: r`\frac{P}{N_0\ln2}=\frac{${n(power)}}{\ln2}=${n(limit)}\ \text{Mbit/s}`,
               },
             ],
           },

@@ -188,19 +188,19 @@ export const PART_THREE: ReadonlyArray<Problem> = [
         parts: [
           {
             ask: 'Which SINR does each call need?',
-            answer: numeric(sinr, '', 5),
+            answer: numeric(sinr, '', 7),
             hint: r`$B\log_2(1+\text{SINR})=R$.`,
             solution: [
               {
                 say: 'Invert the capacity formula.',
-                tex: r`2^{${String(kbps)}/${String(mhz * 1000)}}-1=${n(sinr, 5)}`,
+                tex: r`2^{${String(kbps)}/${String(mhz * 1000)}}-1=${n(sinr, 7)}`,
               },
             ],
           },
           {
             ask: 'If every call treats the others as noise, how many calls fit?',
             answer: count(cdma, 'calls'),
-            hint: r`$\frac{P}{N+(K-1)P}\ge\text{SINR}$. Solve for $K$ and round down.`,
+            hint: r`$\frac{P}{N+(K-1)P}\ge\text{SINR}$. Solve for $K$ and round down. Keep all the decimals of the SINR.`,
             solution: [
               {
                 say: 'Rearrange, with $P/N$ equal to the SNR.',
