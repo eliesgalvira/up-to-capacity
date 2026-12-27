@@ -281,7 +281,7 @@ export function CascadeFigure() {
           discrete: true,
         }}
         y={{ min: 0, max: 1, label: 'Bits per channel use' }}
-        readX={(v) => `${fix(v, 0)} hops`}
+        readX={(v) => (v === 1 ? '1 hop' : `${fix(v, 0)} hops`)}
         series={[
           {
             name: 'Decode and encode again at each relay',
