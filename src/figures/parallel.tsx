@@ -272,8 +272,13 @@ export function MimoFigure() {
             tone="peer"
           />
           <Readout
-            label="Capacity"
+            label="Capacity, both ends know $\mathbf H$"
             value={fix(water.total, 2)}
+            unit="bits per use"
+          />
+          <Readout
+            label="Transmitter does not know $\mathbf H$"
+            value={fix(uniformRate(gains, fromDb(powerDb)), 2)}
             unit="bits per use"
           />
         </>
@@ -453,6 +458,7 @@ export function DegreesFigure() {
           min: 1,
           max: 32,
           label: 'Channels $K$',
+          discrete: true,
           ticks: [1, 8, 16, 24, 32],
         }}
         y={{ min: 0, max: limit * 1.15, label: 'Total bits per use' }}

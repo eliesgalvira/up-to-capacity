@@ -13,7 +13,7 @@ const r = String.raw
 export function GaussianPage() {
   return (
     <Lesson
-      lead="Real receivers add thermal noise to a voltage. The formula for that channel is the one everybody quotes, and most of wireless design is about its two ends."
+      lead="Real receivers add thermal noise to a voltage. One short formula says how many bits get through, and what extra power or extra bandwidth would add."
       sections={[
         {
           id: 'differential',
@@ -173,7 +173,7 @@ export function GaussianPage() {
                 tex={r`C_G\;\le\;C\;\le\;C_G+D\big(f_W\,\|\,\mathcal N(0,\sigma^2)\big)`}
                 when={r`$C_G=\frac12\log_2(1+P/\sigma^2)$ is the Gaussian formula with the same variance.`}
               />
-              <P>{r`A design made for Gaussian noise is therefore safe for any noise of the same power.`}</P>
+              <P>{r`If you only know the noise power, the Gaussian formula is therefore a safe estimate of the capacity. It does not promise the same error rate for a receiver built for Gaussian noise.`}</P>
             </>
           ),
         },

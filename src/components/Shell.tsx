@@ -101,7 +101,10 @@ export function Shell() {
       <footer className="mt-20 border-t border-line">
         <div className="mx-auto flex max-w-[74rem] flex-wrap justify-between gap-x-8 gap-y-2 px-4 py-6 text-[0.95rem] text-soft sm:px-6">
           <p>
-            Text is free to reuse under CC BY 4.0, code under the MIT licence.
+            Text is free to reuse under CC BY 4.0, code under the MIT licence.{' '}
+            <a className="prose-link" href="/third-party-licences.md">
+              Library licences
+            </a>
           </p>
           <a
             className="prose-link"

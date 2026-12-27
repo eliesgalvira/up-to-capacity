@@ -182,7 +182,13 @@ export function BlockCodingFigure() {
     >
       <Chart
         title="Bits per source symbol against block length"
-        x={{ min: 1, max: 10, label: 'Block length $N$', ticks: BLOCKS }}
+        x={{
+          min: 1,
+          max: 10,
+          label: 'Block length $N$',
+          ticks: BLOCKS,
+          discrete: true,
+        }}
         y={{ min: 0, max: 1.2, label: 'Bits per source symbol' }}
         readX={(v) => `N = ${Math.round(v)}`}
         series={[
@@ -196,7 +202,7 @@ export function BlockCodingFigure() {
             tone: 'soft',
             dash: true,
             thin: true,
-            points: linspace(1, 10, 60).map((b) => [b, h + 1 / b]),
+            points: linspace(1, 10, 37).map((b) => [b, h + 1 / b]),
           },
         ]}
         horizontals={[{ at: h, label: '$H$' }]}
@@ -234,7 +240,7 @@ export function SphereHardeningFigure() {
             value={pct(inside)}
           />
           <Readout
-            label="Spread of the length"
+            label="Spread of the length, about $1/\sqrt{2N}$"
             value={fix(1 / Math.sqrt(2 * n), 3)}
             unit="of its mean"
           />

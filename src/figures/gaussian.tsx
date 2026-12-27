@@ -236,7 +236,7 @@ export function ConstellationFigure() {
         title="Mutual information of QAM constellations against SNR"
         height={350}
         x={{ min: -5, max: 35, label: 'SNR, dB' }}
-        y={{ min: 0, max: 9, label: 'Bits per complex channel use' }}
+        y={{ min: 0, max: 12, label: 'Bits per complex channel use' }}
         readX={(v) => `${fix(v, 1)} dB`}
         series={[
           {

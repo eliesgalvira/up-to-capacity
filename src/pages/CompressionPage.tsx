@@ -20,7 +20,7 @@ export function CompressionPage() {
           title: 'Codewords compete for space',
           body: (
             <>
-              <P>{r`Give short codewords to common symbols and long ones to rare symbols. The receiver must still know where each codeword ends, so no codeword may be the beginning of another. Such a code is called **prefix-free**.`}</P>
+              <P>{r`Give short codewords to common symbols and long ones to rare symbols. To read each codeword at the moment it ends, no codeword may be the beginning of another. Such a code is called **prefix-free**. Codes that make the receiver wait and look ahead can work too, but the best of them is no shorter.`}</P>
               <P>{r`A codeword of length $\ell$ blocks a share $2^{-\ell}$ of all longer strings. The shares cannot add up to more than 1.`}</P>
               <Result
                 name="Kraft-McMillan inequality"
@@ -102,7 +102,7 @@ export function CompressionPage() {
             <>
               <P>{r`Apply the same law to information. A sequence of $N$ independent symbols has`}</P>
               <Eq>{r`\frac1N\log\frac{1}{p(\mathbf x)}=\frac1N\sum_{n=1}^N\log\frac1{p(x_n)}\;\longrightarrow\;H(X)`}</Eq>
-              <P>{r`So nearly every sequence you will ever see has probability close to $2^{-NH(X)}$. Those are the **typical** sequences. They all have about the same probability, and together they have almost all of it, so there must be about $2^{NH(X)}$ of them.`}</P>
+              <P>{r`So nearly every sequence you will ever see has probability close to $2^{-NH(X)}$. Those are the **typical** sequences. Fix a tolerance $\delta$: a sequence is typical if $p(\mathbf x)=2^{-N(H(X)\pm\delta)}$. Together they have almost all the probability, so there must be about $2^{NH(X)}$ of them, again up to a factor $2^{\pm N\delta}$.`}</P>
               <Result
                 name="Asymptotic equipartition"
                 tex={r`p(\mathbf x)\approx 2^{-NH(X)},\qquad \text{number of typical sequences}\approx 2^{NH(X)}`}

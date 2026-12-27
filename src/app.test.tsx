@@ -52,11 +52,17 @@ describe('every page', () => {
     }
   })
 
+  it('shows the same lesson with a slash at the end', () => {
+    expect(visible(render('/gaussian/'))).toBe(visible(render('/gaussian')))
+  })
+
   it('links only to pages that exist', () => {
     const known = new Set(PATHS)
     for (const path of PATHS) {
       for (const [, href = ''] of render(path).matchAll(/href="(\/[^"#?]*)/g)) {
-        expect(known, `${path} links to ${href}`).toContain(href)
+        if (href !== '/third-party-licences.md') {
+          expect(known, `${path} links to ${href}`).toContain(href)
+        }
       }
     }
   })
@@ -90,15 +96,11 @@ describe('problems', () => {
             expect(Number.isFinite(answer.value)).toBe(true)
             // What the solution shows must be accepted as an answer.
             expect(
-              isCorrect(
-                Number(answer.value.toFixed(answer.digits)),
-                answer.value,
-                answer.digits,
-              ),
+              isCorrect(Number(answer.value.toFixed(answer.digits)), answer),
             ).toBe(true)
             // Zero must not pass because of rounding.
             if (Math.abs(answer.value) > 1e-9) {
-              expect(isCorrect(0, answer.value, answer.digits)).toBe(false)
+              expect(isCorrect(0, answer)).toBe(false)
             }
           } else {
             expect(answer.options.filter((o) => o.right === true)).toHaveLength(
@@ -112,6 +114,12 @@ describe('problems', () => {
 })
 
 describe('answers', () => {
+  it('asks for the exact number when the answer is a count', () => {
+    const calls = { value: 790, digits: 0, whole: true }
+    expect(isCorrect(790, calls)).toBe(true)
+    expect(isCorrect(791, calls)).toBe(false)
+  })
+
   it.each([
     ['0.5', 0.5],
     ['0,5', 0.5],

@@ -9,7 +9,7 @@ import {
   uplinkRegion,
 } from '@/domain/multiuser.ts'
 import type { Problem } from './problem-types.ts'
-import { n, numeric } from './problems-capacity.ts'
+import { count, n, numeric } from './problems-capacity.ts'
 
 const r = String.raw
 
@@ -66,6 +66,20 @@ export const PART_THREE: ReadonlyArray<Problem> = [
               {
                 say: 'It falls to',
                 tex: r`R_2=\log_2\!\left(1+\frac{${String(s2)}}{1+${String(s1)}}\right)=${n(region.a.r2)}`,
+              },
+            ],
+          },
+          {
+            ask: 'What is the largest rate that both phones can have at the same time?',
+            answer: numeric(region.symmetric, 'b/s/Hz'),
+            hint: 'Three limits apply. Find the one that binds first.',
+            solution: [
+              {
+                say: 'Compare the two solo rates with half of the largest sum.',
+                tex: r`\min\big(${n(region.r1Max)},\;${n(region.r2Max)},\;${n(region.sum / 2)}\big)=${n(region.symmetric)}`,
+              },
+              {
+                say: 'The weak phone is at its own limit. The strong one could still go faster.',
               },
             ],
           },
@@ -185,7 +199,7 @@ export const PART_THREE: ReadonlyArray<Problem> = [
           },
           {
             ask: 'If every call treats the others as noise, how many calls fit?',
-            answer: numeric(cdma, 'calls', 0),
+            answer: count(cdma, 'calls'),
             hint: r`$\frac{P}{N+(K-1)P}\ge\text{SINR}$. Solve for $K$ and round down.`,
             solution: [
               {
@@ -195,12 +209,12 @@ export const PART_THREE: ReadonlyArray<Problem> = [
             ],
           },
           {
-            ask: 'And with perfect successive cancellation?',
-            answer: numeric(sic, 'calls', 0),
+            ask: 'And if the receiver cancels interference perfectly and shares the decoding orders fairly?',
+            answer: count(sic, 'calls'),
             hint: r`Only the sum matters: $K\,R/B\le\log_2(1+K\cdot P/N)$. Solve it numerically.`,
             solution: [
               {
-                say: r`Equal rates and equal powers sit inside the capacity region as soon as the sum fits. The largest $K$ is`,
+                say: r`One fixed order would leave the first call with too little rate. Taking turns among the orders, or decoding all calls jointly, gives everyone the same share of the sum. So only the sum has to fit:`,
                 tex: r`${n(rate, 4)}\,K\le\log_2(1+${n(snr, 4)}\,K)\;\Rightarrow\;K=${String(sic)}`,
               },
               {
@@ -347,7 +361,7 @@ export const PART_THREE: ReadonlyArray<Problem> = [
           },
           {
             ask: `How many phones keep the cell busy at least ${String(100 * busy)}% of the time?`,
-            answer: numeric(needed, 'phones', 0),
+            answer: count(needed, 'phones'),
             hint: r`$(1-p)^K\le${n(1 - busy)}$.`,
             solution: [
               {

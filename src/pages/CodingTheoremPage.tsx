@@ -85,17 +85,17 @@ export function CodingTheoremPage() {
                     say: r`Draw $2^{NR}$ codewords at random with the best input distribution. The receiver looks for the only codeword that is jointly typical with what arrived.`,
                   },
                   {
-                    say: 'The right codeword passes that test with probability close to 1, by the law of large numbers.',
+                    say: r`The right codeword fails that test with a probability $\epsilon_N$ that goes to 0, by the law of large numbers.`,
                   },
                   {
-                    say: r`A wrong codeword is independent of the received word. It passes by accident with probability about $2^{-NI(X;Y)}$.`,
+                    say: r`A wrong codeword is independent of the received word. It passes by accident with probability at most $2^{-N(I(X;Y)-\delta)}$, where $\delta$ is the tolerance of the test.`,
                   },
                   {
-                    say: 'Add the accidents over all wrong codewords.',
-                    tex: r`P_e\lesssim 2^{NR}\cdot2^{-NI(X;Y)}=2^{-N(I(X;Y)-R)}`,
+                    say: 'Add both kinds of failure, with one accident for each wrong codeword.',
+                    tex: r`P_e\le\epsilon_N+2^{-N(I(X;Y)-R-\delta)}`,
                   },
                   {
-                    say: r`If $R<I(X;Y)$ this vanishes as $N$ grows. The best input gives $R<C$.`,
+                    say: r`If $R<I(X;Y)$, choose $\delta$ smaller than the gap and both terms vanish as $N$ grows. The best input gives $R<C$.`,
                   },
                 ]}
               />

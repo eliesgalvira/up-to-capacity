@@ -171,7 +171,7 @@ export function DiversityPage() {
               />
               <HardeningFigure />
               <P>{r`You can spend the array on reliability or on power. Ask for the rate of a single antenna without fading, and the outage is at most $1/K!$. Ask for a power gain of $\sqrt K$ and it is at most $K^{K/2}/K!$, which still vanishes, only more slowly. Ask for the full gain $K$ and about half the packets are lost, however many antennas you add.`}</P>
-              <P>{r`For a MIMO link the same law gives $\mathbf H^H\mathbf H\to K_R\mathbf I$ when $K_R\gg K_T$: all singular values become equal, and the transmitter can send one stream per antenna without knowing the channel.`}</P>
+              <P>{r`For a MIMO link with $K_T$ fixed and independent unit-energy gains, the same law gives $\frac1{K_R}\mathbf H^H\mathbf H\to\mathbf I$ as $K_R$ grows. The singular values become equal relative to their size, so the transmitter can send one stream per antenna without knowing the channel.`}</P>
             </>
           ),
         },

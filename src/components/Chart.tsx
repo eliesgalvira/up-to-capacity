@@ -138,11 +138,16 @@ export function Chart({
     width,
   }
 
+  const samples =
+    x.discrete === true
+      ? Array.from({ length: x.max - x.min + 1 }, (_, i) => x.min + i)
+      : null
   const interactive = !parametric && series.length > 0
   const onMove = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const share = (event.clientX - box.left) / box.width
-    setHover(invert(x, Math.min(1, Math.max(0, share))))
+    const at = invert(x, Math.min(1, Math.max(0, share)))
+    setHover(samples === null ? at : Math.round(at))
   }
   const formatX = readX ?? ((v: number) => defaultRead(v))
   const hits =
@@ -152,7 +157,15 @@ export function Chart({
           const value = valueAt(s.points, hover)
           return value === null ? [] : [{ ...s, value }]
         })
-  const tableXs = Array.from({ length: 7 }, (_, i) => invert(x, i / 6))
+  const tableXs =
+    samples === null
+      ? Array.from({ length: 7 }, (_, i) => invert(x, i / 6))
+      : samples.length <= 12
+        ? samples
+        : Array.from(
+            { length: 8 },
+            (_, i) => samples[Math.round((i * (samples.length - 1)) / 7)] ?? 0,
+          )
 
   return (
     <div>

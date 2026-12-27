@@ -96,7 +96,7 @@ export function ChannelsPage() {
                 when="Reached with equally likely inputs."
               />
               <P>{r`Example: a keyboard with 4 keys where each press gives the right letter or the next one with equal chance. Each row holds $\{\frac12,\frac12\}$, so $C=\log_2 4-1=1$ bit. You can reach it without any code: use only keys 1 and 3, which never collide.`}</P>
-              <Slip>{r`The erasure channel is not symmetric in this sense, since its three columns are not reorderings of each other. The formula $\log_2 3-F(p)$ is wrong for it. The output cannot be made uniform.`}</Slip>
+              <Slip>{r`The erasure channel is not symmetric in this sense, since its three columns are not reorderings of each other. Its output is uniform only when $p=\frac13$, so the formula $\log_2 3-F(p)$ gives too much for every other $p$.`}</Slip>
               <Ask
                 question={r`A channel has 8 inputs and 8 outputs. Each input arrives intact with probability $\frac12$ or lands on one particular wrong output with probability $\frac12$, in a symmetric pattern. What is $C$?`}
                 options={[

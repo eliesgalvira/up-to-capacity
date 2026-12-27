@@ -36,7 +36,7 @@ export function Lesson({
   readonly lead: string
   readonly sections: ReadonlyArray<LessonSection>
 }) {
-  const { pathname } = useLocation()
+  const pathname = useLocation().pathname.replace(/\/+$/, '')
   const unit = unitAt(pathname) ?? UNITS[0]
   const index = UNITS.findIndex((u) => u === unit)
   const previous = UNITS[index - 1]

@@ -273,7 +273,13 @@ export function CascadeFigure() {
     >
       <Chart
         title="Capacity of the chain against the number of hops"
-        x={{ min: 1, max: 20, label: 'Hops', ticks: [1, 5, 10, 15, 20] }}
+        x={{
+          min: 1,
+          max: 20,
+          label: 'Hops',
+          ticks: [1, 5, 10, 15, 20],
+          discrete: true,
+        }}
         y={{ min: 0, max: 1, label: 'Bits per channel use' }}
         readX={(v) => `${fix(v, 0)} hops`}
         series={[
@@ -305,6 +311,7 @@ export function RepetitionFigure() {
   const c = bscCapacity(p)
   const error = repetitionError(p, n)
   const points = Array.from({ length: 21 }, (_, i) => 2 * i + 1)
+  const lowest = 10 ** Math.floor(Math.log10(repetitionError(p, 41)))
   return (
     <Figure
       title="Repeating every bit"
@@ -351,7 +358,7 @@ export function RepetitionFigure() {
       <Chart
         title="Error probability against rate for repetition codes"
         x={{ min: 0, max: 1, label: 'Rate, bits per channel use' }}
-        y={{ min: 1e-8, max: 1, log: true, label: 'Bit error probability' }}
+        y={{ min: lowest, max: 1, log: true, label: 'Bit error probability' }}
         series={[]}
         verticals={[{ at: c, label: 'capacity', tone: 'rate', labelY: 0.86 }]}
         under={(s) => (
@@ -368,12 +375,11 @@ export function RepetitionFigure() {
             .filter((m) => m !== n)
             .map((m) => ({
               x: 1 / m,
-              y: Math.max(1e-8, repetitionError(p, m)),
+              y: repetitionError(p, m),
               tone: 'loss' as const,
               hollow: true,
-            }))
-            .filter((m) => m.y > 1e-8),
-          { x: 1 / n, y: Math.max(1e-8, error), tone: 'loss' as const },
+            })),
+          { x: 1 / n, y: error, tone: 'loss' as const },
         ]}
       />
     </Figure>
@@ -686,7 +692,7 @@ export function FanoFigure() {
         x={{ min: 0, max: 2, label: 'Rate $R$, bits per channel use' }}
         y={{
           min: 0,
-          max: 0.3,
+          max: 0.5,
           label: 'Bit error rate',
           format: (v) => pct(v),
         }}

@@ -231,16 +231,17 @@ export function RegimeFigure() {
   const inBand = band / bc
   const { ref, width } = useWidth()
   const h = 240
-  const columns = Math.min(14, Math.max(2.5, inTime * 1.35))
-  const rows = Math.min(10, Math.max(2.5, inBand * 1.35))
+  // The whole codeword stays in view, with some room around it.
+  const columns = Math.max(2.5, inTime * 1.12)
+  const rows = Math.max(2.5, inBand * 1.12)
   const cw = (width - 2) / columns
   const ch = (h - 30) / rows
-  const rng = makeRng(5)
+  const gap = Math.min(2, cw / 5, ch / 5)
   const cells = Array.from({ length: Math.ceil(columns) }, (_, i) =>
     Array.from({ length: Math.ceil(rows) }, (_, j) => ({
       i,
       j,
-      e: rng.exponential(),
+      e: makeRng(5 + 977 * i + j).exponential(),
     })),
   ).flat()
   const slow = inTime < 1
@@ -328,10 +329,10 @@ export function RegimeFigure() {
             {cells.map((c) => (
               <rect
                 key={`${c.i}-${c.j}`}
-                x={c.i * cw + 1}
-                y={h - 30 - (c.j + 1) * ch + 1}
-                width={Math.max(1, cw - 2)}
-                height={Math.max(1, ch - 2)}
+                x={c.i * cw + gap / 2}
+                y={h - 30 - (c.j + 1) * ch + gap / 2}
+                width={cw - gap}
+                height={ch - gap}
                 fill={c.e < 0.35 ? 'var(--loss)' : 'var(--rate)'}
                 opacity={c.e < 0.35 ? 0.65 : Math.min(0.75, 0.12 + 0.22 * c.e)}
               />
@@ -446,21 +447,24 @@ export function OutageCapacityFigure() {
   )
 }
 
+/** Energy that counts as weak: the shaded area and its readout. */
+const WEAK = 0.5
+
 export function BranchDensityFigure() {
   const [k, setK] = useState(2)
   const [mode, setMode] = useState<'mrc' | 'selection'>('mrc')
   const pdf = mode === 'mrc' ? gammaPdf : selectionPdf
   const cdf = mode === 'mrc' ? gammaCdf : selectionCdf
   const mean = mode === 'mrc' ? k : harmonic(k)
-  const area = curve((x) => pdf(x, k), 0, 0.5, 40)
+  const area = curve((x) => pdf(x, k), 0, WEAK, 40)
   return (
     <Figure
       title="Energy after combining $K$ Rayleigh branches"
       readouts={
         <>
           <Readout
-            label="Chance of energy below 0.1"
-            value={prob(cdf(0.1, k))}
+            label={`Chance of energy below ${WEAK}`}
+            value={prob(cdf(WEAK, k))}
             tone="loss"
           />
           <Readout label="Mean energy" value={fix(mean, 2)} tone="rate" />
@@ -512,7 +516,7 @@ export function BranchDensityFigure() {
           <path
             d={`M${s.x(0)} ${s.bottom}${area
               .map(([x, y]) => `L${s.x(x)} ${s.y(y)}`)
-              .join('')}L${s.x(0.5)} ${s.bottom}Z`}
+              .join('')}L${s.x(WEAK)} ${s.bottom}Z`}
             fill="var(--loss)"
             opacity="0.45"
           />
@@ -532,9 +536,8 @@ export function DiversityFigure() {
   const mrc = gammaCdf(need(snr), k)
   const sel = selectionCdf(need(snr), k)
   const tx = gammaCdf(k * need(snr), k)
-  const floor = 1e-6
   const line = (f: (s: number) => number) =>
-    curve((x) => Math.max(floor / 10, f(fromDb(x))), -5, 35, 121)
+    curve((x) => f(fromDb(x)), -5, 35, 121)
   return (
     <Figure
       title="Outage against SNR with $K$ antennas on one side"
@@ -595,7 +598,7 @@ export function DiversityFigure() {
         title="Outage probability against SNR"
         height={350}
         x={{ min: -5, max: 35, label: 'Mean SNR, dB' }}
-        y={{ min: floor, max: 1, log: true, label: 'Outage probability' }}
+        y={{ min: 1e-6, max: 1, log: true, label: 'Outage probability' }}
         readX={(v) => `${fix(v, 1)} dB`}
         readY={prob}
         series={[
@@ -688,6 +691,7 @@ export function InversionFigure() {
           min: 1,
           max: 16,
           label: 'Receive antennas $K$',
+          discrete: true,
           ticks: [1, 4, 8, 12, 16],
         }}
         y={{ min: 0, max: awgn(16 * snr) * 1.05, label: 'b/s/Hz' }}

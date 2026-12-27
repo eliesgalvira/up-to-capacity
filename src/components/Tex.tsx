@@ -52,7 +52,13 @@ function statements(latex: string): ReadonlyArray<string> {
 /** The smallest a display formula shrinks to before it scrolls instead. */
 const SMALLEST = 0.74
 
-/** Display formula. Shrinks to the column, and scrolls in its box after that. */
+/** Below this share of the normal size, a formula breaks into lines first. */
+const BREAK = 0.86
+
+/**
+ * Display formula. In a narrow column it shrinks a little, then breaks at its
+ * relations, then shrinks more, and only then scrolls in its own box.
+ */
 export function Eq({
   children,
   note,
@@ -68,7 +74,12 @@ export function Eq({
     }
     const fit = () => {
       box.style.fontSize = ''
-      const room = box.clientWidth / box.scrollWidth
+      box.classList.remove('breaks')
+      let room = box.clientWidth / box.scrollWidth
+      if (room < BREAK) {
+        box.classList.add('breaks')
+        room = box.clientWidth / box.scrollWidth
+      }
       if (room < 1) {
         box.style.fontSize = `${Math.max(SMALLEST, room * 0.985)}em`
       }

@@ -9,6 +9,8 @@ export default defineConfig({
       '@': new URL('./src', import.meta.url).pathname,
     },
   },
+  // The bundled libraries ask for their notices to travel with the code.
+  build: { license: { fileName: 'third-party-licences.md' } },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'node',

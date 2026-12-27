@@ -74,6 +74,12 @@ export function ParallelPage() {
                 name="MIMO capacity with the channel known at both ends"
                 tex={r`C=\sum_i\log_2\!\left(1+\frac{\sigma_i^2P_i}{N_0}\right),\qquad \sum_i\sigma_i^2=\sum_{j,k}|h_{jk}|^2`}
               />
+              <Result
+                name="MIMO rate when only the receiver knows the channel"
+                tex={r`C=\sum_i\log_2\!\left(1+\frac{\sigma_i^2}{K_T}\frac{P}{N_0}\right)`}
+                when={r`The transmitter sends independent Gaussian streams of power $P/K_T$ from its antennas, in no preferred direction. For a given channel this equals $\log_2\det\big(\mathbf I+\frac{P}{K_TN_0}\mathbf H\mathbf H^H\big)$.`}
+              />
+              <P>{r`Without channel knowledge, power is wasted on weak directions. With a single receive antenna that costs a factor $K_T$ in power. With plenty of power and as many streams as transmit antennas it costs almost nothing, because water-filling would share the power equally anyway.`}</P>
               <MimoFigure />
               <Ask
                 question={r`Set $h_{12}=1$, $h_{21}=1$, $h_{22}=1$. What happens?`}

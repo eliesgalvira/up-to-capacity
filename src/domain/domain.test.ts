@@ -205,6 +205,16 @@ describe('fading', () => {
       expect(fading.gammaCdf(fading.gammaInv(0.01, k), k)).toBeCloseTo(0.01, 9)
     }
   })
+  it('stays finite for large arrays', () => {
+    // Wilson-Hilferty approximation of the 1% point of a gamma variable.
+    for (const k of [64, 256, 512]) {
+      const wh = (1 - 1 / (9 * k) - 2.3263 / (3 * Math.sqrt(k))) ** 3
+      expect(fading.gammaInv(0.01, k) / k).toBeCloseTo(wh, 3)
+      expect(fading.gammaCdf(k, k)).toBeGreaterThan(0.5)
+      expect(fading.gammaCdf(k, k)).toBeLessThan(0.52)
+    }
+  })
+
   it('outage capacity at 1% for one and two branches', () => {
     const low = 1e-4
     const share = (k: number) =>

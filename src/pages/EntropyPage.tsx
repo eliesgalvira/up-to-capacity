@@ -90,7 +90,7 @@ export function EntropyPage() {
                     tex: r`-\ln p_i-1-\alpha+\beta z_i=0 \;\Rightarrow\; p_i\propto e^{\beta z_i}`,
                   },
                   {
-                    say: r`Normalising removes $\alpha$. If you maximise the Gini diversity $1-\sum p_i^2$ instead, the same steps give a straight line in $z_i$, clipped at zero. That version can discard symbols completely, and entropy never does.`,
+                    say: r`Normalising removes $\alpha$. If you maximise the Gini diversity $1-\sum p_i^2$ instead, the same steps give a straight line in $z_i$, clipped at zero. That version can discard symbols completely. With entropy every symbol keeps some probability, as long as $\mu$ lies strictly between the smallest and the largest $z_i$.`,
                   },
                 ]}
               />

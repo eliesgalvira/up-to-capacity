@@ -27,6 +27,12 @@ export function UplinkPage() {
                 when="Independent users, Gaussian noise, one receive antenna. All three limits can be met."
               />
               <UplinkFigure />
+              <Result
+                name="Largest equal rate for two users"
+                tex={r`C_{\text{sym}}=\min\Big(\log_2(1+S_1),\;\log_2(1+S_2),\;\tfrac12\log_2(1+S_1+S_2)\Big)`}
+                when={r`Follow the line $R_1=R_2$ until it leaves the region.`}
+              />
+              <P>{r`Users of similar strength leave through the sum edge, and each gets half of the largest sum. If one user is much weaker, its own limit comes first. With $S_1=100$ and $S_2=3$ both can have $\log_2 4=2$ b/s/Hz, although half of the sum is 3.35. The strong user can still go faster than 2 without hurting the weak one.`}</P>
               <P>{r`Raise both SNRs and the pentagon closes into a triangle: interference dominates and the users really compete. Lower them and it opens into a rectangle: noise dominates and nobody notices the other.`}</P>
             </>
           ),
@@ -113,10 +119,10 @@ export function UplinkPage() {
           title: 'Treating the others as noise',
           body: (
             <>
-              <P>{r`Classic CDMA lets everyone share the band and skips the subtraction. A strong user nearby then drowns a weak one far away, the **near-far problem**, so phones close to the base station have to turn their power down. Even with equal received powers $P$, the sum rate hits a ceiling:`}</P>
+              <P>{r`Classic CDMA lets everyone share the band and skips the subtraction. A strong user nearby then drowns a weak one far away, the **near-far problem**, so phones close to the base station have to turn their power down. Even with equal received powers $P$, the sum rate stops growing and tends to a fixed value:`}</P>
               <Eq>{r`K\log_2\!\left(1+\frac{P}{N_0+(K-1)P}\right)\;\xrightarrow{K\to\infty}\;\log_2e\qquad(\approx1.44\ \text{b/s/Hz})`}</Eq>
               <CdmaFigure />
-              <P>{r`With cancellation the sum is $\log_2(1+KP/N_0)$, which keeps growing. The ceiling comes from the receiver, and the shared band is not to blame.`}</P>
+              <P>{r`With cancellation the sum is $\log_2(1+KP/N_0)$, which keeps growing. The limit comes from the receiver, and the shared band is not to blame.`}</P>
             </>
           ),
         },

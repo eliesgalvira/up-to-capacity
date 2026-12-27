@@ -25,6 +25,10 @@ export function n(x: number, digits = 3): string {
   return String(Number(x.toFixed(digits)))
 }
 
+export function count(value: number, unit: string): ProblemPart['answer'] {
+  return { kind: 'number', value, unit, digits: 0, whole: true }
+}
+
 export function numeric(
   value: number,
   unit: string,
@@ -789,7 +793,7 @@ export const PART_ONE: ReadonlyArray<Problem> = [
             solution: [
               {
                 say: 'Refer the minimum energy back to the transmitter.',
-                tex: r`E_b=N_0\ln2\cdot10^{${String(loss / 10)}}=4\cdot10^{-21}\cdot0.693\cdot10^{${String(loss / 10)}}=${n(perBit * 1e9, 4)}\ \text{nJ}`,
+                tex: r`E_b=N_0\ln2\cdot10^{${String(loss / 10)}}=4\cdot10^{-21}\ln2\cdot10^{${String(loss / 10)}}=${n(perBit * 1e9, 4)}\ \text{nJ}`,
               },
             ],
           },
@@ -850,7 +854,7 @@ export const PART_ONE: ReadonlyArray<Problem> = [
             hint: 'Assume all three are in use, compute the level and check it against the highest floor.',
             solution: [
               {
-                say: r`With all three, $\nu=\frac{${n(power)}+${n(f1 + f2 + f3)}}{3}=${n((power + f1 + f2 + f3) / 3)}$, against a highest floor of ${n(f3)}.${w.active < 3 ? ' The third channel would get negative power, so drop it.' : ''}`,
+                say: r`With all three, $\nu=\frac{${n(power)}+${n(f1 + f2 + f3)}}{3}=${n((power + f1 + f2 + f3) / 3)}$, against a highest floor of ${n(f3)}.${w.active < 3 ? ' The water does not rise above that floor, so the third channel gets nothing. Drop it.' : ''}`,
               },
               {
                 say: r`With ${String(w.active)} in use:`,
@@ -917,6 +921,7 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const gains = [s[0] ** 2, s[1] ** 2]
       const w = waterfill(gains, power)
       const threshold = 1 / s[1] ** 2 - 1 / s[0] ** 2
+      const blind = uniformRate(gains, power)
       return {
         statement: [
           r`A link has two transmit and two receive antennas with`,
@@ -966,6 +971,17 @@ export const PART_ONE: ReadonlyArray<Problem> = [
                     say: 'All the power goes to the strong stream.',
                     tex: r`C=\log_2(1+${n(gains[0] ?? 0)}\cdot${n(power)})=${n(w.total)}`,
                   },
+            ],
+          },
+          {
+            ask: r`At the same power, what rate is possible if only the receiver knows $\mathbf H$?`,
+            answer: numeric(blind, 'bits per use'),
+            hint: 'The transmitter has no preferred direction, so each antenna gets half the power.',
+            solution: [
+              {
+                say: r`Both streams get $P/2=${n(power / 2)}$.`,
+                tex: r`\log_2(1+${n(gains[0] ?? 0, 4)}\cdot${n(power / 2)})+\log_2(1+${n(gains[1] ?? 0, 4)}\cdot${n(power / 2)})=${n(blind)}`,
+              },
             ],
           },
         ],

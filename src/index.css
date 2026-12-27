@@ -152,6 +152,12 @@
     /* KaTeX's own sheet is outside the layers and would win. */
     margin: 0 !important;
   }
+  .breaks .katex-display > .katex {
+    white-space: normal !important;
+  }
+  .breaks .katex-html > .base {
+    margin-block: 0.2em;
+  }
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

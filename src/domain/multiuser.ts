@@ -15,6 +15,8 @@ export interface UplinkRegion {
   readonly r1Max: number
   readonly r2Max: number
   readonly sum: number
+  /** Largest rate that both users can have at once. */
+  readonly symmetric: number
   /** User 2 decoded first, so user 1 sees no interference. */
   readonly a: RatePair
   /** User 1 decoded first, so user 2 sees no interference. */
@@ -34,6 +36,7 @@ export function uplinkRegion(s1: number, s2: number): UplinkRegion {
     r1Max,
     r2Max,
     sum: total,
+    symmetric: Math.min(r1Max, r2Max, total / 2),
     a: { r1: r1Max, r2: r2Min },
     b: { r1: r1Min, r2: r2Max },
     c: { r1: r1Min, r2: r2Min },

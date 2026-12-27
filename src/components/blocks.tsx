@@ -82,11 +82,14 @@ export interface AskOption {
 /** One question with a reply for every option, right or wrong. */
 export function Ask({
   question,
-  options,
+  options: written,
 }: {
   readonly question: string
+  /** Written with the right one first. Shown in a fixed rotation. */
   readonly options: ReadonlyArray<AskOption>
 }) {
+  const turn = question.length % written.length
+  const options = [...written.slice(turn), ...written.slice(0, turn)]
   const [picked, setPicked] = useState<number | null>(null)
   const id = useId()
   const reply = picked === null ? undefined : options[picked]

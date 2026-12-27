@@ -84,6 +84,11 @@ export function UplinkFigure() {
           />
           <Readout label="Sum" value={fix(total, 2)} unit="b/s/Hz" />
           <Readout
+            label="Largest equal rate"
+            value={fix(r.symmetric, 2)}
+            unit="b/s/Hz each"
+          />
+          <Readout
             label="Sum reaches"
             value={pct(total / r.sum, 1)}
             unit="of the limit"
@@ -279,7 +284,11 @@ export function CdmaFigure() {
             unit="b/s/Hz"
             tone="loss"
           />
-          <Readout label="Ceiling, $\log_2 e$" value="1.44" unit="b/s/Hz" />
+          <Readout
+            label="Limit for many users, $\log_2 e$"
+            value="1.44"
+            unit="b/s/Hz"
+          />
         </>
       }
       controls={
@@ -308,7 +317,13 @@ export function CdmaFigure() {
       <Chart
         title="Sum rate against number of users"
         height={290}
-        x={{ min: 1, max: 40, label: 'Users $K$', ticks: [1, 10, 20, 30, 40] }}
+        x={{
+          min: 1,
+          max: 40,
+          label: 'Users $K$',
+          ticks: [1, 10, 20, 30, 40],
+          discrete: true,
+        }}
         y={{
           min: 0,
           max: Math.max(2, sicSum(snr, 40) * 1.08),
@@ -553,7 +568,7 @@ export function CloudFigure() {
             label="Power share of the strong user $\alpha$"
             value={alpha}
             min={0}
-            max={0.5}
+            max={0.4}
             step={0.01}
             format={(v) => pct(v)}
             onChange={setAlpha}
@@ -565,7 +580,10 @@ export function CloudFigure() {
             max={35}
             step={1}
             format={(v) => `${fix(v, 0)} dB`}
-            onChange={setNear}
+            onChange={(v) => {
+              setNear(v)
+              setFar(Math.min(farDb, v))
+            }}
           />
           <Slider
             label="SNR of the weak user"
@@ -574,7 +592,10 @@ export function CloudFigure() {
             max={20}
             step={1}
             format={(v) => `${fix(v, 0)} dB`}
-            onChange={setFar}
+            onChange={(v) => {
+              setFar(v)
+              setNear(Math.max(nearDb, v))
+            }}
           />
         </>
       }
@@ -680,6 +701,7 @@ export function SumCapacityFigure() {
           min: 0,
           max: 5,
           label: 'Users $K$',
+          discrete: true,
           ticks: [0, 1, 2, 3, 4, 5],
           format: (v) => String(2 ** v),
         }}
@@ -695,10 +717,7 @@ export function SumCapacityFigure() {
             name: 'No fading',
             tone: 'ink',
             dash: true,
-            points: [
-              [0, awgn(snr)],
-              [5, awgn(snr)],
-            ],
+            points: USER_COUNTS.map((n): Point => [Math.log2(n), awgn(snr)]),
           },
           {
             name: 'Everyone transmits, receiver knowledge only',
@@ -849,7 +868,13 @@ export function OnOffFigure() {
       <Chart
         title="Share of time that some user is ON"
         height={270}
-        x={{ min: 1, max: 40, label: 'Users $K$', ticks: [1, 10, 20, 30, 40] }}
+        x={{
+          min: 1,
+          max: 40,
+          label: 'Users $K$',
+          ticks: [1, 10, 20, 30, 40],
+          discrete: true,
+        }}
         y={{
           min: 0,
           max: 1,

@@ -8,6 +8,8 @@ export type Answer =
       readonly unit: string
       /** Decimals shown in the solution. */
       readonly digits: number
+      /** A count: only the exact number is right. */
+      readonly whole?: boolean
     }
   | { readonly kind: 'choice'; readonly options: ReadonlyArray<AskOption> }
 
@@ -59,12 +61,21 @@ export function parseAnswer(raw: string): number | null {
   return Number.isFinite(value) ? (percent ? value / 100 : value) : null
 }
 
-/** Within 2% of the value, or within half a unit of the last shown decimal. */
+/**
+ * Counts must match exactly. Other answers may be 2% off, or half a unit of
+ * the last shown decimal.
+ */
 export function isCorrect(
   given: number,
-  value: number,
-  digits: number,
+  {
+    value,
+    digits,
+    whole = false,
+  }: Omit<Extract<Answer, { kind: 'number' }>, 'kind' | 'unit'>,
 ): boolean {
+  if (whole) {
+    return given === value
+  }
   return (
     Math.abs(given - value) <=
     Math.max(0.02 * Math.abs(value), 0.5 * 10 ** -digits) + 1e-12

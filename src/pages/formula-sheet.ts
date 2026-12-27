@@ -29,7 +29,11 @@ export const SECTIONS: Record<string, ReadonlyArray<Formula>> = {
   ],
   '/compression': [
     { name: 'Kraft-McMillan', tex: r`\sum_i2^{-\ell_i}\le1` },
-    { name: 'Average length', tex: r`H(X)\le\tfrac1N\bar L_N<H(X)+\tfrac1N` },
+    {
+      name: 'Average length',
+      tex: r`H(X)\le\tfrac1N\bar L_N<H(X)+\tfrac1N`,
+      note: 'Best code for blocks of N symbols of a memoryless source.',
+    },
     {
       name: 'Typical sequences',
       tex: r`p(\mathbf x)\approx2^{-NH(X)},\quad\text{about }2^{NH(X)}\text{ of them}`,
@@ -96,6 +100,10 @@ export const SECTIONS: Record<string, ReadonlyArray<Formula>> = {
       name: 'One antenna at one end',
       tex: r`C=\log_2\!\big(1+\|\mathbf h\|^2\gamma\big)`,
     },
+    {
+      name: 'MIMO, only the receiver knows the channel',
+      tex: r`C=\sum_i\log_2\!\big(1+\tfrac{\sigma_i^2}{K_T}\tfrac P{N_0}\big)`,
+    },
   ],
   '/fading': [
     {
@@ -108,7 +116,8 @@ export const SECTIONS: Record<string, ReadonlyArray<Formula>> = {
     },
     {
       name: 'Outage capacity',
-      tex: r`C_\varepsilon=\log_2\!\big(1+\gamma F^{-1}(\varepsilon)\big)`,
+      tex: r`C_\varepsilon=\log_2\!\big(1+\gamma F_\beta^{-1}(\varepsilon)\big)`,
+      note: r`$F_\beta(x)=\Pr(\beta<x)$. One Rayleigh branch: $F_\beta^{-1}(\varepsilon)=\ln\frac1{1-\varepsilon}\approx\varepsilon$.`,
     },
   ],
   '/diversity': [
@@ -145,6 +154,10 @@ export const SECTIONS: Record<string, ReadonlyArray<Formula>> = {
     {
       name: 'Two-user region',
       tex: r`\begin{aligned}R_k&\le\log_2(1+S_k)\\R_1+R_2&\le\log_2(1+S_1+S_2)\end{aligned}`,
+    },
+    {
+      name: 'Largest equal rate',
+      tex: r`\min\big(\log_2(1+S_1),\log_2(1+S_2),\tfrac12\log_2(1+S_1+S_2)\big)`,
     },
     {
       name: 'Cancellation, user 1 first',

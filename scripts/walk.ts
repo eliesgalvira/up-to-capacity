@@ -192,6 +192,16 @@ await Promise.all(
       if (colorScheme === 'dark') {
         continue
       }
+      // Derivations and tables, opened together.
+      await page.locator('main details').evaluateAll((nodes) => {
+        for (const node of nodes) {
+          node.setAttribute('open', '')
+        }
+      })
+      report(`${where}, all open`, [
+        ...drain(),
+        ...(await page.evaluate(inspect)),
+      ])
       // Every slider at both ends, then every choice of every selector.
       const sliders = page.locator('main input[type=range]')
       for (let i = 0; i < (await sliders.count()); i += 1) {
@@ -250,7 +260,14 @@ await Promise.all(
   const page = await browser.newPage()
   const drain = listen(page)
   for (const problem of PROBLEMS) {
-    for (const set of [0, 3]) {
+    for (const [set, width] of [
+      [0, 1280],
+      [0, 390],
+      [3, 390],
+      [6, 390],
+      [7, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height: 844 })
       const { parts } = problem.build(chooser(set))
       await page.goto(`${base}/problems/${problem.id}?set=${set}`)
       const forms = page.locator('main form')
@@ -275,17 +292,21 @@ await Promise.all(
           }
         }
       }
+      const quizzes = page.locator('main [aria-pressed]')
+      for (let i = 0; i < (await quizzes.count()); i += 1) {
+        await quizzes.nth(i).click()
+      }
       for (const name of ['Hint', 'Solution']) {
         const buttons = page.getByRole('button', { name, exact: true })
         while ((await buttons.count()) > 0) {
           await buttons.first().click({ timeout: 4000 })
         }
       }
-      report(`${problem.id}, set ${set}, solutions open`, [
+      report(`${problem.id} set ${set} at ${width}px, solutions open`, [
         ...drain(),
         ...(await page.evaluate(inspect)),
       ])
-      if (shots !== undefined && set === 0) {
+      if (shots !== undefined && set === 0 && width === 390) {
         await page.screenshot({
           path: join(shots, `solved-${problem.id}.png`),
           fullPage: true,

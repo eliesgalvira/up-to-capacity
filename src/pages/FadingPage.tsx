@@ -96,8 +96,8 @@ export function FadingPage() {
               <P>{r`However small $R$ is, the channel can be worse. So the strict capacity of slow Rayleigh fading is **zero**. The useful question is how fast you can go if you accept a loss of $\varepsilon$.`}</P>
               <Result
                 name="Outage capacity"
-                tex={r`C_\varepsilon=\log_2\!\big(1+\gamma\,F^{-1}(\varepsilon)\big)`}
-                when={r`$F$ is the distribution of $\beta$. For Rayleigh, $F^{-1}(\varepsilon)=\ln\frac{1}{1-\varepsilon}\approx\varepsilon$.`}
+                tex={r`C_\varepsilon=\log_2\!\big(1+\gamma\,F_\beta^{-1}(\varepsilon)\big)`}
+                when={r`$F_\beta(x)=\Pr(\beta<x)$. For Rayleigh, $F_\beta^{-1}(\varepsilon)=\ln\frac{1}{1-\varepsilon}\approx\varepsilon$.`}
               />
               <P>{r`Accepting 1% losses multiplies the power by about 0.01, a 20 dB penalty. At high SNR that is a subtraction, $\log_2 100=6.6$ b/s/Hz. At low SNR the rate is proportional to power, so only 1% of it is left.`}</P>
               <OutageCapacityFigure />
@@ -129,7 +129,7 @@ export function FadingPage() {
                   },
                   {
                     say: 'Invert the distribution and solve for the rate.',
-                    tex: r`2^R-1=\gamma F^{-1}(\varepsilon)\;\Rightarrow\; R=\log_2\!\big(1+\gamma F^{-1}(\varepsilon)\big)`,
+                    tex: r`2^R-1=\gamma F_\beta^{-1}(\varepsilon)\;\Rightarrow\; R=\log_2\!\big(1+\gamma F_\beta^{-1}(\varepsilon)\big)`,
                   },
                 ]}
               />

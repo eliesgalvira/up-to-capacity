@@ -17,14 +17,11 @@ import { NotFoundPage } from './NotFoundPage.tsx'
 type Verdict = 'right' | 'wrong' | 'unreadable'
 
 function NumberAnswer({
-  value,
-  unit,
-  digits,
+  answer,
 }: {
-  readonly value: number
-  readonly unit: string
-  readonly digits: number
+  readonly answer: Extract<ProblemPart['answer'], { kind: 'number' }>
 }) {
+  const { value, unit, digits } = answer
   const id = useId()
   const [text, setText] = useState('')
   const [verdict, setVerdict] = useState<Verdict | null>(null)
@@ -37,7 +34,7 @@ function NumberAnswer({
         setVerdict(
           given === null
             ? 'unreadable'
-            : isCorrect(given, value, digits)
+            : isCorrect(given, answer)
               ? 'right'
               : 'wrong',
         )
@@ -151,11 +148,7 @@ function Part({
             <T>{part.ask}</T>
           </h2>
           {answer.kind === 'number' ? (
-            <NumberAnswer
-              value={answer.value}
-              unit={answer.unit}
-              digits={answer.digits}
-            />
+            <NumberAnswer answer={answer} />
           ) : (
             <ChoiceAnswer
               // Two or three options in a fixed rotation, so the right one moves.

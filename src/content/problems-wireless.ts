@@ -2,7 +2,7 @@ import { ergodic, gammaInv, statePolicies } from '@/domain/fading.ts'
 import { awgn } from '@/domain/gaussian.ts'
 import { fromDb, toDb } from '@/domain/math.ts'
 import type { Problem } from './problem-types.ts'
-import { n, numeric } from './problems-capacity.ts'
+import { count, n, numeric } from './problems-capacity.ts'
 
 const r = String.raw
 
@@ -254,7 +254,7 @@ export const PART_TWO: ReadonlyArray<Problem> = [
             hint: 'With opposite phases the amplitudes subtract.',
             solution: [
               {
-                say: 'The receiver sees the sum of the gains, which partly cancel.',
+                say: 'The receiver sees the sum of the gains, and opposite phases subtract.',
                 tex: r`\log_2\!\left(1+\frac{${String(snr)}}{2}(${n(a)}-${n(b)})^2\right)=${n(awgn((snr * (a - b) ** 2) / 2))}`,
               },
               {
@@ -322,7 +322,7 @@ export const PART_TWO: ReadonlyArray<Problem> = [
           },
           {
             ask: `How many antennas keep that loss within ${n(limit)} dB?`,
-            answer: numeric(antennas, 'antennas', 0),
+            answer: count(antennas, 'antennas'),
             hint: r`Solve $\frac{K}{K-1}\le10^{${n(limit / 10, 4)}}$ and round up.`,
             solution: [
               {
@@ -415,7 +415,7 @@ export const PART_TWO: ReadonlyArray<Problem> = [
             solution: [
               silent
                 ? {
-                    say: r`With power only in the good state it gets $${n(snr)}/${n(good)}=${n(snr / good)}$, so the level is ${n(p.level)}, below the poor floor of ${n(1 / weak)}. The poor state stays silent.`,
+                    say: r`With power only in the good state it gets $${n(snr)}/${n(good)}=${n(snr / good)}$, so the level is ${n(p.level)}. That does not rise above the poor floor of ${n(1 / weak)}, so the poor state stays silent.`,
                     tex: r`${n(good)}\log_2(1+${n(snr / good)})=${n(p.waterfilling)}`,
                   }
                 : {
@@ -452,7 +452,7 @@ export const PART_TWO: ReadonlyArray<Problem> = [
       const approx = Math.log2(snr) - 0.8327
       return {
         statement: [
-          r`A long codeword crosses many independent Rayleigh fades at a mean SNR of ${String(snrDb)} dB per antenna. The transmitter does not know the channel. Use $\E[\log_2\beta]=-0.83$ for one unit-mean Rayleigh branch.`,
+          r`A long codeword crosses many independent Rayleigh fades at a mean SNR of ${String(snrDb)} dB per antenna. The transmitter does not know the channel. Use $\E[\log_2\beta]=-0.833$ for one unit-mean Rayleigh branch.`,
         ],
         parts: [
           {
@@ -462,7 +462,7 @@ export const PART_TWO: ReadonlyArray<Problem> = [
             solution: [
               {
                 say: 'Split the logarithm and average.',
-                tex: r`C\approx\log_2${n(snr, 0)}-0.83=${n(approx, 2)}`,
+                tex: r`C\approx\log_2${n(snr, 0)}-0.833=${n(approx, 2)}`,
               },
               {
                 say: r`Exact integration gives ${n(ergodic(snr), 2)}.`,
@@ -476,7 +476,7 @@ export const PART_TWO: ReadonlyArray<Problem> = [
             solution: [
               {
                 say: 'In power,',
-                tex: r`10\log_{10}2^{0.83}=2.5\ \text{dB}`,
+                tex: r`10\log_{10}2^{0.833}=2.5\ \text{dB}`,
               },
             ],
           },

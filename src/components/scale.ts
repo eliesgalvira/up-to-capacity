@@ -5,6 +5,8 @@ export interface Axis {
   readonly max: number
   readonly label: string
   readonly log?: boolean
+  /** Only whole numbers exist, as for antennas. Sample the series on them. */
+  readonly discrete?: boolean
   readonly ticks?: ReadonlyArray<number>
   readonly format?: (value: number) => string
 }

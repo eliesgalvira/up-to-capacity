@@ -1,30 +1,33 @@
-import { argmax, bisect, factorial, integrate, log2, sum } from './math.ts'
+import { argmax, bisect, integrate, log2, logFactorial, sum } from './math.ts'
 import { makeRng } from './rng.ts'
 
 /** Density of the sum of K independent unit-mean exponentials. */
 export function gammaPdf(x: number, k: number): number {
-  return x < 0 ? 0 : (x ** (k - 1) * Math.exp(-x)) / factorial(k - 1)
+  if (x <= 0) {
+    return x === 0 && k === 1 ? 1 : 0
+  }
+  return Math.exp((k - 1) * Math.log(x) - x - logFactorial(k - 1))
 }
 
-/** Pr(sum of K unit exponentials < x). Stable for very small x. */
+/** Pr(sum of K unit exponentials < x). Stable for tiny x and for large K. */
 export function gammaCdf(x: number, k: number): number {
   if (x <= 0) {
     return 0
   }
   if (x < k) {
-    let term = (x ** k * Math.exp(-x)) / factorial(k)
+    let term = Math.exp(k * Math.log(x) - x - logFactorial(k))
     let total = 0
-    for (let i = k; i < k + 200 && term > total * 1e-16; i += 1) {
+    for (let i = k; i < k + 2000 && term > total * 1e-16; i += 1) {
       total += term
       term *= x / (i + 1)
     }
     return total
   }
-  let term = Math.exp(-x)
+  let term = Math.exp((k - 1) * Math.log(x) - x - logFactorial(k - 1))
   let tail = 0
-  for (let i = 0; i < k; i += 1) {
+  for (let i = k - 1; i >= 0; i -= 1) {
     tail += term
-    term *= x / (i + 1)
+    term *= i / x
   }
   return 1 - tail
 }
