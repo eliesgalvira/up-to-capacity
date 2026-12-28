@@ -13,115 +13,97 @@ const r = String.raw
 export function DiversityPage() {
   return (
     <Lesson
-      lead="One antenna in a deep fade is bad luck. Four antennas in a deep fade at the same moment is bad luck four times over."
+      lead="With one antenna, a single deep fade breaks the link. With $K$ independently fading antennas, an outage occurs only when all $K$ fade at once."
       sections={[
         {
           id: 'sum',
-          title: 'Add up independent branches',
+          title: 'Combining independent branches',
           body: (
             <>
-              <P>{r`Put $K$ antennas at the receiver, far enough apart to fade independently, and combine them with MRC. The channel energy becomes $\beta=\sum_{k=1}^K|h_k|^2$. It is small only if *every* term is small.`}</P>
-              <P>{r`The sum of $K$ unit exponentials has density`}</P>
-              <Eq>{r`f(\beta)=\frac{\beta^{K-1}e^{-\beta}}{(K-1)!},\qquad F(\beta)\approx\frac{\beta^K}{K!}\ \text{near zero}`}</Eq>
+              <P>{r`Place $K$ receive antennas far enough apart to fade independently and combine them with MRC. The combined energy $\beta=\sum_{k=1}^K|h_k|^2$ is small only when *every* branch is small.`}</P>
+              <P>{r`The sum of $K$ independent unit-mean exponential variables has an Erlang-$K$ density:`}</P>
+              <Eq>{r`f(\beta)=\frac{\beta^{K-1}e^{-\beta}}{(K-1)!},\qquad F(\beta)\approx\frac{\beta^K}{K!}\ \text{near } \beta=0`}</Eq>
               <BranchDensityFigure />
               <Result
                 name="Outage with K independent branches"
                 tex={r`P_{\text{out}}\approx\frac{1}{K!}\left(\frac{2^R-1}{\gamma}\right)^{K}`}
-                when={r`MRC over Rayleigh branches at high SNR. The exponent $K$ is the **diversity order**: the slope of the curve on a log-log plot.`}
+                when={r`MRC over i.i.d. Rayleigh branches at high SNR. The **diversity order** is $K$, giving a high-SNR log-log outage slope of $-K$.`}
               />
-              <P>{r`Two different gifts come with $K$ antennas. The **power gain** moves the curve left by $10\log_{10}K$ dB. The **diversity gain** makes it steeper.`}</P>
+              <P>{r`Adding $K$ receive antennas provides two separate gains: **power gain** shifts the outage curve left by $10\log_{10}K$ dB, while **diversity gain** steepens its slope from $-1$ to $-K$.`}</P>
               <DiversityFigure />
             </>
           ),
         },
         {
           id: 'schemes',
-          title: 'Ways to collect the branches',
+          title: 'Diversity schemes',
           body: (
             <>
               <Table
-                head={[
-                  'Scheme',
-                  'Energy seen',
-                  'Diversity',
-                  'Mean gain',
-                  r`Who knows $\mathbf h$`,
-                ]}
+                head={['Scheme', 'Energy', 'Div.', 'Gain', 'Known']}
                 rows={[
-                  ['Receive MRC', r`$\sum|h_k|^2$`, r`$K$`, r`$K$`, 'receiver'],
+                  ['Receive MRC', r`$\sum|h_k|^2$`, r`$K$`, r`$K$`, 'CSIR'],
                   [
-                    'Pick the best antenna',
+                    'Selection',
                     r`$\max|h_k|^2$`,
                     r`$K$`,
                     r`$\sum\frac1k$`,
-                    'receiver',
+                    'CSIR',
                   ],
+                  ['Transmit MRT', r`$\sum|h_k|^2$`, r`$K$`, r`$K$`, 'TX+RX'],
                   [
-                    'Transmit MRT',
-                    r`$\sum|h_k|^2$`,
-                    r`$K$`,
-                    r`$K$`,
-                    'both ends',
-                  ],
-                  [
-                    'Alamouti on 2 antennas',
+                    'Alamouti (2 TX)',
                     r`$\frac12\sum|h_k|^2$`,
                     '2',
                     '1',
-                    'receiver',
+                    'CSIR',
                   ],
-                  [
-                    'Repeat on 2 antennas',
-                    r`$\sum|h_k|^2$`,
-                    '2',
-                    '2',
-                    'receiver',
-                  ],
+                  ['Repetition (2 TX)', r`$\sum|h_k|^2$`, '2', '2', 'CSIR'],
                 ]}
               />
-              <P>{r`Repetition sends the symbol from one antenna and then from the other. It matches receive MRC, but one symbol takes two uses, so the rate is halved.`}</P>
-              <P>{r`Picking the best antenna keeps the slope. Its outage is $\big(1-e^{-x}\big)^K\approx x^K$ with $x=(2^R-1)/\gamma$, which is $K!$ times the outage of MRC.`}</P>
-              <P>{r`**Transmitting without knowing the channel** is harder. Sending the same signal from both antennas gives $h_1+h_2$, which is one more complex Gaussian: no diversity at all. The **Alamouti code** sends two symbols over two instants:`}</P>
+              <P>{r`Transmitting the same symbol from antenna 1 and then antenna 2 achieves the same combined SNR as 2-branch receive MRC, but takes two channel uses per symbol and cuts the rate in half.`}</P>
+              <P>{r`Selection combining keeps the full diversity order $K$: its outage is $(1-e^{-x})^K\approx x^K$ with $x=(2^R-1)/\gamma$, which is $K!$ times higher than MRC.`}</P>
+              <P>{r`**Transmit diversity without CSIT.** Sending the same symbol simultaneously from two transmit antennas yields effective gain $h_1+h_2$, which is still a single complex Gaussian with diversity order 1. The **Alamouti code** achieves diversity order 2 at full rate by sending two symbols across two time instants:`}</P>
               <Eq>{r`\begin{array}{c|cc} & \text{antenna 1}&\text{antenna 2}\\\hline \text{instant 1}&x_1&x_2\\ \text{instant 2}&x_2^*&-x_1^*\end{array}`}</Eq>
               <Derivation
-                title="How the receiver separates the two symbols"
+                title="How the receiver decouples Alamouti symbols"
                 steps={[
                   {
-                    say: 'Conjugate the second sample and stack both.',
+                    say: 'Conjugate the second received sample and stack the two observations.',
                     tex: r`\begin{bmatrix}r_1\\r_2^*\end{bmatrix}=\begin{bmatrix}h_1\\-h_2^*\end{bmatrix}x_1+\begin{bmatrix}h_2\\h_1^*\end{bmatrix}x_2+\text{noise}`,
                   },
                   {
-                    say: r`The two columns are orthogonal: $h_1^*h_2-h_2h_1^*=0$. Project on each one and the other symbol disappears.`,
+                    say: r`The two effective channel columns are orthogonal ($h_1^*h_2-h_2h_1^*=0$), so projecting onto each column cancels the other symbol completely.`,
                   },
                   {
-                    say: r`Each symbol gets gain $\|\mathbf h\|^2$. It also gets half the power, since two antennas share the budget.`,
+                    say: r`Each symbol receives channel energy $\|\mathbf h\|^2$ at half the transmit power per antenna:`,
                     tex: r`\SNR=\tfrac12\|\mathbf h\|^2\gamma`,
                   },
                 ]}
               />
-              <Slip>{r`Two transmit antennas with Alamouti have the same slope as two receive antennas with MRC, but lie 3 dB behind. Without channel knowledge the transmitter radiates in all directions and wastes the array gain.`}</Slip>
+              <Slip>{r`Two-antenna Alamouti matches the diversity slope of 2-antenna receive MRC, but sits 3 dB to the right because the transmitter has no CSIT to beamform toward the receiver.`}</Slip>
             </>
           ),
         },
         {
           id: 'outage-capacity',
-          title: 'What it does to the rate',
+          title: 'Impact on outage capacity',
           body: (
             <>
-              <P>{r`Set the outage to $\varepsilon$ and solve for the rate:`}</P>
+              <P>{r`For small outage probability $\varepsilon$, inverting $P_{\text{out}}(R)\approx\frac{1}{K!}\big(\frac{2^R-1}{\gamma}\big)^K=\varepsilon$ gives:`}</P>
               <Eq>{r`C_\varepsilon\approx\log_2\!\big(1+\gamma\,(K!\,\varepsilon)^{1/K}\big)`}</Eq>
-              <P>{r`With $\varepsilon=1\%$ the factor in front of $\gamma$ goes from 0.01 for one antenna to $\sqrt{0.02}=0.14$ for two. At low SNR the second antenna multiplies the rate by 14.`}</P>
+              <P>{r`At $\varepsilon=1\%$, the effective SNR multiplier jumps from $\approx 0.01$ for $K=1$ to $\approx\sqrt{0.02}\approx 0.141$ for $K=2$ (exact inversion gives 0.149). At low SNR, adding a second receive antenna increases outage capacity by roughly a factor of 15.`}</P>
               <Ask
-                question={r`You need 1% outage at very low SNR. Which upgrade gives more rate, going from 1 to 2 receive antennas, or ten times the power?`}
+                question={r`At very low SNR and 1% outage, which gives a higher rate: going from 1 to 2 receive antennas, or increasing transmit power by 10× (10 dB)?`}
                 options={[
                   {
-                    text: 'The second antenna',
+                    text: 'Adding a second receive antenna',
                     right: true,
-                    reply: r`It multiplies the useful power by about 14. The amplifier multiplies it by 10 and costs a lot more energy.`,
+                    reply: r`A second antenna multiplies the effective SNR by about 14.8× (14.1× under the small-outage approximation), beating a 10× power increase without extra transmit energy.`,
                   },
                   {
-                    text: 'Ten times the power',
-                    reply: r`At low SNR the rate is proportional to $\gamma(K!\,\varepsilon)^{1/K}$. The power gives ×10. The antenna gives ×14.`,
+                    text: 'Increasing transmit power by 10×',
+                    reply: r`At low SNR, $C_\varepsilon$ scales linearly with $\gamma F_\beta^{-1}(\varepsilon)$. 10× power gives a 10× gain; a second antenna gives roughly a 14.8× gain.`,
                   },
                 ]}
               />
@@ -130,26 +112,26 @@ export function DiversityPage() {
         },
         {
           id: 'inversion',
-          title: 'Undo the fade before sending',
+          title: 'Channel inversion',
           body: (
             <>
-              <P>{r`If the transmitter knows $\beta$, it can send with power proportional to $1/\beta$. The receiver sees a constant SNR, there is no outage and a plain Gaussian-channel code is enough. The mean power limits the level you can hold:`}</P>
+              <P>{r`With CSIT, the transmitter can scale power by $1/\beta$ to hold the received SNR constant across every fade, eliminating outage altogether and letting the link use a standard AWGN code. The average power budget determines the maintainable SNR:`}</P>
               <Result
-                name="Zero-outage capacity with channel inversion"
+                name="Zero-outage capacity (channel inversion)"
                 tex={r`C=\log_2\!\left(1+\frac{\gamma}{\E[1/\beta]}\right)=\log_2\!\big(1+(K-1)\gamma\big)`}
-                when={r`The last form is for $K$ Rayleigh branches with MRC, where $\E[1/\beta]=\frac{1}{K-1}$. With $K=1$ the mean is infinite and the rate is zero.`}
+                when={r`The second form holds for $K$ i.i.d. Rayleigh branches with MRC, where $\E[1/\beta]=\frac{1}{K-1}$. For $K=1$, $\E[1/\beta]=\infty$ and zero-outage capacity is 0.`}
               />
               <InversionFigure />
-              <P>{r`Inversion costs one antenna's worth of power: $K-1$ in place of $K$. That is everything when $K=1$ and hardly anything when $K$ is large. Real amplifiers have a peak limit, so very deep fades still cause a few outages.`}</P>
+              <P>{r`Inversion costs exactly one antenna of array gain ($K-1$ instead of $K$): everything when $K=1$, and negligible when $K$ is large. Practical power amplifiers cap peak transmit power, so extreme deep fades still cause occasional outages.`}</P>
               <Derivation
-                title={r`Compute $\E[1/\beta]$`}
+                title={r`Evaluating $\E[1/\beta]$`}
                 steps={[
                   {
-                    say: 'Write the integral with the density of the sum.',
+                    say: r`Integrate $1/\beta$ against the Erlang-$K$ density.`,
                     tex: r`\E\!\left[\frac1\beta\right]=\int_0^\infty\frac{\beta^{K-2}e^{-\beta}}{(K-1)!}\,d\beta`,
                   },
                   {
-                    say: r`The integral of $\beta^{K-2}e^{-\beta}$ is $(K-2)!$ for $K\ge2$.`,
+                    say: r`For $K\ge2$, $\int_0^\infty\beta^{K-2}e^{-\beta}\,d\beta=(K-2)!$.`,
                     tex: r`\E\!\left[\frac1\beta\right]=\frac{(K-2)!}{(K-1)!}=\frac1{K-1}`,
                   },
                 ]}
@@ -159,19 +141,19 @@ export function DiversityPage() {
         },
         {
           id: 'hardening',
-          title: 'Large arrays: the channel hardens',
+          title: 'Large arrays and channel hardening',
           body: (
             <>
-              <P>{r`With very many antennas the law of large numbers takes over:`}</P>
+              <P>{r`As the number of antennas $K$ grows, the law of large numbers yields two limits:`}</P>
               <List
                 items={[
-                  r`$\frac1K\|\mathbf h\|^2\to1$. The gain stops fading.`,
-                  r`$\frac1K\mathbf h_1^H\mathbf h_2\to0$. The channels of two users become orthogonal, so a plain MRC for each one separates them.`,
+                  r`**Channel hardening:** $\frac1K\|\mathbf h\|^2\to1$, so fading fluctuations average out.`,
+                  r`**Favorable propagation:** $\frac1K\mathbf h_1^H\mathbf h_2\to0$, so independent users' channels become nearly orthogonal and plain MRC separates them.`,
                 ]}
               />
               <HardeningFigure />
-              <P>{r`You can spend the array on reliability or on power. Ask for the rate of a single antenna without fading, and the outage is at most $1/K!$. Ask for a power gain of $\sqrt K$ and it is at most $K^{K/2}/K!$, which still vanishes, only more slowly. Ask for the full gain $K$ and about half the packets are lost, however many antennas you add.`}</P>
-              <P>{r`For a MIMO link with $K_T$ fixed and independent, zero-mean, unit-energy gains such as Rayleigh, the same law gives $\frac1{K_R}\mathbf H^H\mathbf H\to\mathbf I$ as $K_R$ grows. The singular values become equal relative to their size, so the transmitter can send one stream per antenna without knowing the channel.`}</P>
+              <P>{r`A large array trades power gain against reliability. Targeting the single-antenna AWGN rate pushes outage below $1/K!$; targeting a $\sqrt K$ power gain keeps outage below $K^{K/2}/K!$, which still vanishes; targeting the full $K\times$ power gain leaves roughly half of all packets in outage regardless of $K$.`}</P>
+              <P>{r`For MIMO with fixed $K_T$ and growing $K_R$ over i.i.d. Rayleigh fading, $\frac1{K_R}\mathbf H^H\mathbf H\to\mathbf I$. All singular values converge to the same relative size, so equal power across transmit antennas approaches capacity even without CSIT.`}</P>
             </>
           ),
         },

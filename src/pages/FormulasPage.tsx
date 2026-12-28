@@ -12,7 +12,7 @@ export function FormulasPage() {
     <div className="mx-auto max-w-[74rem] px-4 pt-10 sm:px-6">
       <h1 className="text-[2rem] leading-tight sm:text-[2.5rem]">Formulas</h1>
       <p className="mt-4 max-w-[42rem] text-[1.15rem]">
-        <T>{r`All logarithms are base 2 unless written $\ln$. $\gamma$ is the mean SNR, $\beta$ the channel energy with mean 1 per branch, and $F(\cdot)$ of a probability is the binary entropy.`}</T>
+        <T>{r`Logarithms are base 2 unless written $\ln$. Throughout, $\gamma$ is the mean SNR, $\beta$ is the channel energy (mean 1 per branch), and $F(p)$ is the binary entropy.`}</T>
       </p>
       {PARTS.map((part) => (
         <section key={part.name} className="mt-12">
@@ -32,7 +32,9 @@ export function FormulasPage() {
               <dl className="grid min-w-0 gap-x-10 gap-y-5 md:grid-cols-2">
                 {(SECTIONS[unit.path] ?? []).map((f) => (
                   <div key={f.name} className="min-w-0">
-                    <dt className="text-[0.95rem] text-soft">{f.name}</dt>
+                    <dt className="text-[0.95rem] text-soft">
+                      <T>{f.name}</T>
+                    </dt>
                     <dd>
                       <Eq>{f.tex}</Eq>
                       {f.note === undefined ? null : (

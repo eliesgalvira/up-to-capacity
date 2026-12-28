@@ -12,85 +12,85 @@ const r = String.raw
 export function UplinkPage() {
   return (
     <Lesson
-      lead="Two phones talk to one base station at the same time, on the same frequency. The signals pile up in one antenna, and both can still be read."
+      lead="Multiple phones transmit simultaneously to one base station over the same band. Even though their signals add at the receive antenna, joint decoding recovers both at full sum capacity."
       sections={[
         {
           id: 'region',
-          title: 'From one number to a region',
+          title: 'The two-user capacity region',
           body: (
             <>
-              <P>{r`With several users a single capacity is not enough. A pair $(R_1,R_2)$ is **achievable** if both users can be decoded with vanishing error. All such pairs form the **capacity region**. It is always convex: if two operating points work, you can use one of them part of the time and the other for the rest.`}</P>
-              <P>{r`Let $S_1=P_1/N_0$ and $S_2=P_2/N_0$ be the received SNRs. Three limits are obvious. Neither user can beat the rate it would have alone, and the two together cannot beat one transmitter with the total power.`}</P>
+              <P>{r`With two transmitters, capacity is a two-dimensional **capacity region**: the set of all rate pairs $(R_1,R_2)$ simultaneously achievable with vanishing error probability. The region is always convex because time sharing between any two achievable points achieves every point on the segment between them.`}</P>
+              <P>{r`Let $S_1=P_1/N_0$ and $S_2=P_2/N_0$ be the received SNRs. Neither user can exceed its single-user capacity, and together they cannot exceed a single transmitter with total received SNR $S_1+S_2$. These three inequalities turn out to be exact:`}</P>
               <Result
-                name="Uplink capacity region for two users"
+                name="Two-user Gaussian uplink capacity region"
                 tex={r`\begin{aligned}R_1&\le\log_2(1+S_1)\\R_2&\le\log_2(1+S_2)\\R_1+R_2&\le\log_2(1+S_1+S_2)\end{aligned}`}
-                when="Independent users, Gaussian noise, one receive antenna. All three limits can be met."
+                when="Independent users, white Gaussian noise, single receive antenna."
               />
               <UplinkFigure />
               <Result
-                name="Largest equal rate for two users"
+                name="Maximum equal (symmetric) rate"
                 tex={r`C_{\text{sym}}=\min\Big(\log_2(1+S_1),\;\log_2(1+S_2),\;\tfrac12\log_2(1+S_1+S_2)\Big)`}
-                when={r`Follow the line $R_1=R_2$ until it leaves the region.`}
+                when={r`Intersection of the diagonal $R_1=R_2$ with the boundary of the pentagon.`}
               />
-              <P>{r`Users of similar strength leave through the sum edge, and each gets half of the largest sum. If one user is much weaker, its own limit comes first. With $S_1=100$ and $S_2=3$ both can have $\log_2 4=2$ b/s/Hz, although half of the sum is 3.35. The strong user can still go faster than 2 without hurting the weak one.`}</P>
-              <P>{r`Raise both SNRs and the pentagon closes into a triangle: interference dominates and the users really compete. Lower them and it opens into a rectangle: noise dominates and nobody notices the other.`}</P>
+              <P>{r`When both users have similar SNR, the sum-rate bound is active and each gets half the sum capacity. When one user is much weaker, its own solo limit binds first: for $S_1=100$ and $S_2=3$, the equal rate caps at $\log_2 4=2$ b/s/Hz even though half the sum capacity is 3.35 b/s/Hz, and user 1 can still increase its rate above 2 without affecting user 2.`}</P>
+              <P>{r`At high SNR, interference dominates and the pentagon tightens toward a triangle. At low SNR, noise dominates and the region opens into a rectangle where users barely interfere.`}</P>
             </>
           ),
         },
         {
           id: 'sic',
-          title: 'Decode, subtract, decode again',
+          title: 'Successive interference cancellation (SIC)',
           body: (
             <>
-              <P>{r`Corner B comes from a simple receiver, **successive interference cancellation** (SIC). Decode user 1 while treating user 2 as noise. Rebuild the signal of user 1, subtract it, and decode user 2 on a clean channel.`}</P>
+              <P>{r`Corner B is achieved by **successive interference cancellation (SIC)**: decode user 1 while treating user 2 as Gaussian noise, reconstruct and subtract user 1's signal, then decode user 2 free of interference.`}</P>
               <Eq>{r`R_1=\log_2\!\left(1+\frac{S_1}{1+S_2}\right),\qquad R_2=\log_2(1+S_2)`}</Eq>
               <Derivation
-                title="Check that nothing is wasted"
+                title="Why SIC corners reach the sum-rate boundary"
                 steps={[
                   {
-                    say: 'Add the two rates.',
+                    say: 'Add the two corner rates.',
                     tex: r`\begin{aligned}R_1+R_2&=\log_2\frac{1+S_1+S_2}{1+S_2}+\log_2(1+S_2)\\&=\log_2(1+S_1+S_2)\end{aligned}`,
                   },
                   {
-                    say: 'The sum meets the limit exactly, so the corner lies on the edge. The other order gives the other corner.',
+                    say: r`The sum hits $\log_2(1+S_1+S_2)$ exactly. Reversing the decoding order gives corner A on the same sum-rate edge.`,
                   },
                 ]}
               />
-              <P>{r`With $K$ users there is one limit for each group of users and $K!$ decoding orders, one per corner. They all have the same sum rate. They differ in who pays for the interference.`}</P>
+              <P>{r`With $K$ users, every subset has a sum-rate bound and the $K!$ decoding orders produce the $K!$ corner points. All corners achieve the same sum rate; they differ in who absorbs the interference.`}</P>
               <SicOrderFigure />
               <Result
-                name="Fair decoding order"
+                name="Fair SIC decoding order"
                 tex={r`\text{strongest received signal first, weakest last}`}
-                when="The strong user can afford the interference of the weak ones. The weak user is decoded clean and keeps its full solo rate."
+                when="Strong users tolerate interference from weak ones, while the weakest user is decoded last at its full single-user rate."
               />
-              <Slip>{r`The user decoded *first* suffers. Being decoded last is the privilege, since all the interference is gone by then.`}</Slip>
+              <Slip>{r`The user decoded *first* suffers interference from everyone else. Being decoded *last* is the advantage, because all prior signals have been subtracted.`}</Slip>
             </>
           ),
         },
         {
           id: 'edge',
-          title: 'Reach the points between the corners',
+          title: 'Operating between corner points',
           body: (
             <>
-              <P>{r`Every point on the edge AB has the largest sum rate. Two ways to get between the corners:`}</P>
+              <P>{r`Every point along segment AB achieves maximum sum rate. Two methods reach interior points:`}</P>
               <List
                 items={[
-                  r`**Time sharing.** Alternate between the two decoding orders. Users and base station must switch in step.`,
-                  r`**Rate splitting.** User 1 splits its power into two layers with separate codes. The base station decodes layer 1, then user 2, then layer 2. The split moves the point along the edge, with no switching.`,
+                  r`**Time sharing:** alternate between decoding orders A and B in the desired time ratio.`,
+                  r`**Rate splitting:** user 1 splits its power into two independent codewords (shares $\theta$ and $1-\theta$). The receiver decodes layer 1, then user 2, then layer 2, sweeping continuously along AB with no time switching.`,
                 ]}
               />
               <Eq>{r`\begin{aligned}R_{11}&=\log_2\!\Big(1+\tfrac{\theta S_1}{1+(1-\theta)S_1+S_2}\Big)\\ R_2&=\log_2\!\Big(1+\tfrac{S_2}{1+(1-\theta)S_1}\Big)\\ R_{12}&=\log_2\!\big(1+(1-\theta)S_1\big)\\ R_1&=R_{11}+R_{12}\end{aligned}`}</Eq>
               <Ask
-                question={r`With rate splitting, what does $\theta=1$ do?`}
+                question={r`In rate splitting, which corner point does $\theta=1$ produce?`}
                 options={[
                   {
-                    text: 'It gives corner B: user 1 is decoded first and user 2 is clean.',
+                    text: 'Corner B: user 1 is decoded first and user 2 sees no interference.',
                     right: true,
-                    reply: r`All of user 1 sits in the layer decoded first, so user 2 sees no interference.`,
+                    reply: r`At $\theta=1$, all of user 1's power sits in layer 1, decoded before user 2.`,
                   },
                   {
-                    text: 'It gives corner A: user 2 is decoded first.',
-                    reply: r`That is $\theta=0$, when all of user 1 is in the last layer.`,
+                    text: 'Corner A: user 2 is decoded first.',
+                    reply: r`Corner A corresponds to $\theta=0$, placing all of user 1's power in layer 2 after user 2.`,
                   },
                 ]}
               />
@@ -99,30 +99,30 @@ export function UplinkPage() {
         },
         {
           id: 'orthogonal',
-          title: 'What FDMA gives up',
+          title: 'Orthogonal access (FDMA)',
           body: (
             <>
-              <P>{r`In FDMA user 1 gets a share $a$ of the band and puts all its power there, so its SNR inside that band is $S_1/a$:`}</P>
+              <P>{r`Under FDMA, user 1 gets bandwidth fraction $a$ and concentrates all its power inside it, boosting its in-band SNR to $S_1/a$:`}</P>
               <Eq>{r`R_1=a\log_2\!\left(1+\frac{S_1}{a}\right),\qquad R_2=(1-a)\log_2\!\left(1+\frac{S_2}{1-a}\right)`}</Eq>
-              <P>{r`The dashed curve in the figure above touches the edge at exactly one point, where both users have the same SNR in their bands:`}</P>
+              <P>{r`The FDMA curve lies inside the capacity region and touches the sum-rate edge at a single point, where both users have equal in-band SNR:`}</P>
               <Result
-                name="FDMA is optimal at one point"
+                name="Optimal FDMA bandwidth split"
                 tex={r`a=\frac{S_1}{S_1+S_2}`}
-                when="The band must be shared in proportion to received power."
+                when="Bandwidth must be proportional to received power to match sum capacity."
               />
-              <P>{r`If the users are equally strong, that point is the fair one, and FDMA is as good as anything. If one is 20 dB stronger, it takes 99% of the band and leaves the other with almost nothing. SIC pays off when the users are very different.`}</P>
+              <P>{r`For equal-SNR users, $a=\frac12$ is both fair and sum-optimal. When user 1 is 20 dB stronger than user 2, sum-optimal FDMA gives user 1 99% of the band and starves user 2. SIC gains the most when received powers are asymmetric.`}</P>
             </>
           ),
         },
         {
           id: 'cdma',
-          title: 'Treating the others as noise',
+          title: 'Treating interference as noise (CDMA)',
           body: (
             <>
-              <P>{r`Classic CDMA lets everyone share the band and skips the subtraction. A strong user nearby then drowns a weak one far away, the **near-far problem**, so phones close to the base station have to turn their power down. Even with equal received powers $P$, the sum rate stops growing and tends to a fixed value:`}</P>
+              <P>{r`If all users share the band and the receiver decodes each user while treating all others as noise, a strong nearby signal drowns out a weak distant one (the **near-far problem**), forcing tight power control. Even with equal received powers $P$, the sum rate saturates as $K\to\infty$:`}</P>
               <Eq>{r`K\log_2\!\left(1+\frac{P}{N_0+(K-1)P}\right)\;\xrightarrow{K\to\infty}\;\log_2e\qquad(\approx1.44\ \text{b/s/Hz})`}</Eq>
               <CdmaFigure />
-              <P>{r`With cancellation the sum is $\log_2(1+KP/N_0)$, which keeps growing. The limit comes from the receiver, and the shared band is not to blame.`}</P>
+              <P>{r`With SIC, the sum rate $\log_2(1+KP/N_0)$ grows logarithmically with $K$. Treating interference as noise instead causes the sum rate to converge to $\log_2 e\approx 1.44$ b/s/Hz as $K\to\infty$, even though small finite $K$ can briefly exceed it at high per-user SNR.`}</P>
             </>
           ),
         },

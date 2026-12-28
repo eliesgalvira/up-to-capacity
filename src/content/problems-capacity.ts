@@ -41,7 +41,7 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   {
     id: 'umbrella',
     title: 'Umbrellas and rain',
-    summary: 'Joint entropy and what one variable says about another.',
+    summary: 'Joint entropy and mutual information between two binary events.',
     lesson: '/entropy',
     part: 1,
     build: (choose) => {
@@ -56,42 +56,42 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const randomness = rain * F(wet) + (1 - rain) * F(dry)
       return {
         statement: [
-          r`In a town it rains on a share ${n(rain)} of the days. Your neighbour takes an umbrella with probability ${n(wet)} when it rains and ${n(dry)} when it does not. Let $X$ say whether it rains and $Y$ whether the neighbour takes the umbrella.`,
+          r`In a town it rains with probability ${n(rain)}. Your neighbor carries an umbrella with probability ${n(wet)} when it rains and ${n(dry)} when it does not. Let $X$ indicate rain and $Y$ indicate an umbrella.`,
         ],
         parts: [
           {
             ask: r`What is $H(X)$?`,
             answer: numeric(e.hx, 'bits'),
-            hint: r`$X$ is binary, so use $F(p)$.`,
+            hint: r`$X$ is binary, so evaluate $F(p)$.`,
             solution: [
               {
-                say: 'The binary entropy function gives it directly.',
+                say: 'Apply the binary entropy function directly:',
                 tex: r`H(X)=F(${n(rain)})=${n(e.hx)}\ \text{bits}`,
               },
             ],
           },
           {
-            ask: r`What is $H(Y|X)$, the doubt about the umbrella when you know the weather?`,
+            ask: r`What is $H(Y|X)$, the uncertainty about the umbrella given the weather?`,
             answer: numeric(randomness, 'bits'),
-            hint: r`It is the average of two binary entropies, weighted by the weather.`,
+            hint: r`Weight the two conditional binary entropies by $\Pr(X=1)$ and $\Pr(X=0)$.`,
             solution: [
               {
-                say: 'Average the entropy of each row.',
+                say: 'Average the conditional entropy over both weather states:',
                 tex: r`H(Y|X)=${n(rain)}\,F(${n(wet)})+${n(1 - rain)}\,F(${n(dry)})=${n(randomness)}`,
               },
             ],
           },
           {
-            ask: r`How many bits about the weather do you get from seeing the neighbour?`,
+            ask: r`How many bits about the weather do you learn by observing $Y$?`,
             answer: numeric(e.mi, 'bits'),
-            hint: r`$I(X;Y)=H(Y)-H(Y|X)$. First find $\Pr(Y=1)$.`,
+            hint: r`Use $I(X;Y)=H(Y)-H(Y|X)$ after finding $\Pr(Y=1)$.`,
             solution: [
               {
-                say: 'The umbrella appears with probability',
+                say: 'Find the marginal probability of an umbrella:',
                 tex: r`\Pr(Y=1)=${n(rain)}\cdot${n(wet)}+${n(1 - rain)}\cdot${n(dry)}=${n(py)}`,
               },
               {
-                say: 'Subtract the randomness from the entropy of the output.',
+                say: 'Subtract $H(Y|X)$ from $H(Y)$:',
                 tex: r`I(X;Y)=F(${n(py)})-${n(randomness)}=${n(e.hy)}-${n(randomness)}=${n(e.mi)}\ \text{bits}`,
               },
             ],
@@ -102,8 +102,9 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'wrong-codebook',
-    title: 'A code built for another source',
-    summary: 'What a mismatched code costs, measured as a divergence.',
+    title: 'Mismatched codebook',
+    summary:
+      'Extra bits spent by a mismatched code, measured via KL divergence.',
     lesson: '/compression',
     part: 1,
     build: (choose) => {
@@ -119,38 +120,38 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const d = divergence(p, q)
       return {
         statement: [
-          r`A sensor reports one of four states with probabilities $\frac12,\frac14,\frac18,\frac18$. By mistake it was shipped with the code of another model, whose codewords for those states have lengths ${lengths.join(', ')}.`,
+          r`A sensor reports four states with probabilities $\frac12,\frac14,\frac18,\frac18$. By mistake it uses another model's prefix code with codeword lengths ${lengths.join(', ')}.`,
         ],
         parts: [
           {
-            ask: 'How many bits per report does the sensor send?',
-            answer: numeric(used, 'bits per report'),
-            hint: 'Average the lengths with the true probabilities.',
+            ask: 'What is the average length in bits per report?',
+            answer: numeric(used, 'bits/report'),
+            hint: 'Average the codeword lengths under the true probabilities.',
             solution: [
               {
-                say: 'The average length is',
+                say: 'Compute the expected codeword length:',
                 tex: r`\bar L=\tfrac12\cdot${lengths[0] ?? 0}+\tfrac14\cdot${lengths[1] ?? 0}+\tfrac18\cdot${lengths[2] ?? 0}+\tfrac18\cdot${lengths[3] ?? 0}=${n(used)}`,
               },
             ],
           },
           {
-            ask: 'How many would the best code send?',
-            answer: numeric(h, 'bits per report'),
-            hint: r`All probabilities are powers of $\frac12$.`,
+            ask: 'What is the minimum average length achievable by an optimal code?',
+            answer: numeric(h, 'bits/report'),
+            hint: r`Every probability is a power of $\frac12$.`,
             solution: [
               {
-                say: r`With lengths $\log_2(1/p_i)=1,2,3,3$ the code meets the entropy exactly.`,
+                say: r`Lengths $\log_2(1/p_i)=1,2,3,3$ match the entropy exactly:`,
                 tex: r`H=\tfrac12\cdot1+\tfrac14\cdot2+2\cdot\tfrac18\cdot3=${n(h)}`,
               },
             ],
           },
           {
-            ask: r`The shipped code is ideal for a source $q$. What is $D(p\,\|\,q)$?`,
+            ask: r`The shipped code is optimal for a distribution $q$. What is $D(p\,\|\,q)$?`,
             answer: numeric(d, 'bits'),
-            hint: r`The code is complete, so $q_i=2^{-\ell_i}$. You can also get it by subtracting two numbers you already have.`,
+            hint: r`Since the code meets Kraft with equality, $q_i=2^{-\ell_i}$ and $\bar L = H(p)+D(p\,\|\,q)$.`,
             solution: [
               {
-                say: r`Since $\ell_i=\log_2(1/q_i)$, the average length is $H(p)+D(p\,\|\,q)$.`,
+                say: r`Subtract the entropy from the actual average length:`,
                 tex: r`D(p\|q)=${n(used)}-${n(h)}=${n(d)}\ \text{bits}`,
               },
             ],
@@ -161,8 +162,9 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'pairs',
-    title: 'Is it worth coding pairs?',
-    summary: 'Huffman on blocks of two, and the point where it stops helping.',
+    title: 'Huffman coding on symbol pairs',
+    summary:
+      'Block length 2 and the threshold where pair coding stops helping.',
     lesson: '/compression',
     part: 1,
     build: (choose) => {
@@ -171,49 +173,49 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const rate = blockRate(p, 2)
       return {
         statement: [
-          r`A memoryless binary source emits a one with probability $p=${n(p)}$. You group its output in pairs and give each pair a Huffman codeword.`,
+          r`A memoryless binary source emits 1 with probability $p=${n(p)}$. You group symbols into pairs and build a Huffman code for the four pairs.`,
         ],
         parts: [
           {
             ask: 'How many bits per source symbol does the pair code use?',
-            answer: numeric(rate, 'bits per symbol'),
-            hint: r`The pairs have probabilities $q^2,\;pq,\;pq,\;p^2$ with $q=1-p$. Divide the average length by 2.`,
+            answer: numeric(rate, 'bits/symbol'),
+            hint: r`The four pairs have probabilities $q^2,\;pq,\;pq,\;p^2$ where $q=1-p$. Divide the average pair length by 2.`,
             solution: [
               {
-                say: 'Merging the two rarest pairs twice gives lengths 1, 2, 3, 3.',
+                say: 'Merging the two rarest pairs twice yields lengths 1, 2, 3, 3:',
                 tex: r`\bar L=1\cdot${n(q * q, 4)}+2\cdot${n(p * q, 4)}+3\cdot(${n(p * q, 4)}+${n(p * p, 4)})=${n(2 * rate, 4)}`,
               },
               {
-                say: 'Per source symbol that is half.',
+                say: 'Divide by 2 to get bits per source symbol:',
                 tex: r`\bar L/2=${n(rate, 4)}`,
               },
             ],
           },
           {
-            ask: 'What is the lowest rate that any lossless code can reach?',
-            answer: numeric(F(p), 'bits per symbol'),
-            hint: 'The source coding theorem.',
+            ask: 'What is the lowest rate achievable by any lossless code?',
+            answer: numeric(F(p), 'bits/symbol'),
+            hint: 'Use the source coding theorem.',
             solution: [
               {
-                say: 'The entropy of the source.',
+                say: 'The lossless limit is the source entropy:',
                 tex: r`F(${n(p)})=${n(F(p), 4)}`,
               },
             ],
           },
           {
-            ask: r`Coding pairs only helps while $p$ is small enough. At which $p$ below $\frac12$ does the best pair code reach 1 bit per symbol?`,
+            ask: r`At what $p < \frac12$ does the optimal pair code reach 1 bit per symbol?`,
             answer: numeric((3 - Math.sqrt(5)) / 2, '', 3),
-            hint: r`After the first merge the nodes weigh $q^2$, $pq$ and $p$. The short codeword for $q^2$ survives only if $q^2$ is still the heaviest.`,
+            hint: r`After the first merge the weights are $q^2$, $pq$, and $p$. The 1-bit codeword for $q^2$ survives only while $q^2 > p$.`,
             solution: [
               {
-                say: r`The merged node of $pq$ and $p^2$ weighs $p$. If $q^2>p$, the most likely pair keeps a 1-bit codeword. If $q^2<p$, the next merge joins $q^2$ with $pq$ and all four codewords have 2 bits.`,
+                say: r`Merging $pq$ and $p^2$ forms a node of weight $p$. When $q^2>p$, the most probable pair gets a 1-bit codeword; when $q^2\le p$, the next merge joins $q^2$ and $pq$, giving all four pairs length 2.`,
               },
               {
-                say: 'The limit is where both weigh the same.',
+                say: 'Set the two weights equal:',
                 tex: r`(1-p)^2=p\;\Rightarrow\;p=\frac{3-\sqrt5}{2}=0.382`,
               },
               {
-                say: r`At that point the first formula also gives $\bar L=2$, so the rate has no jump.`,
+                say: r`At $p=0.382$, the 1-2-3-3 formula also evaluates to $\bar L=2$, so the rate transitions continuously.`,
               },
             ],
           },
@@ -223,8 +225,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'typical-count',
-    title: 'How many files are typical?',
-    summary: 'Counting sequences with the asymptotic equipartition property.',
+    title: 'Counting typical sequences',
+    summary: 'Size and probability of the typical set via AEP.',
     lesson: '/compression',
     part: 1,
     build: (choose) => {
@@ -233,57 +235,57 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const h = F(p)
       return {
         statement: [
-          r`A fax page is modelled as ${String(length)} independent pixels. Each is black with probability ${n(p)}.`,
+          r`A fax page consists of ${String(length)} independent pixels, each black with probability ${n(p)}.`,
         ],
         parts: [
           {
-            ask: r`The number of typical pages is about $2^m$. What is $m$?`,
+            ask: r`There are roughly $2^m$ typical pages. What is $m$?`,
             answer: numeric(length * h, '', 0),
-            hint: r`There are about $2^{NH}$ typical sequences.`,
+            hint: r`AEP gives roughly $2^{NH(X)}$ typical sequences.`,
             solution: [
               {
-                say: 'Multiply the length by the entropy.',
+                say: 'Multiply block length by binary entropy:',
                 tex: r`m=NH=${String(length)}\cdot${n(h, 4)}=${n(length * h, 0)}`,
               },
             ],
           },
           {
-            ask: r`Typical pages are a share $2^{-s}$ of all possible pages. What is $s$?`,
+            ask: r`Typical pages make up roughly a fraction $2^{-s}$ of all possible pages. What is $s$?`,
             answer: numeric(length * (1 - h), '', 0),
-            hint: r`There are $2^{N}$ pages in total.`,
+            hint: r`There are $2^N$ total binary pages.`,
             solution: [
               {
-                say: 'Divide the two counts.',
+                say: 'Take the ratio of typical pages to all pages:',
                 tex: r`\frac{2^{NH}}{2^{N}}=2^{-N(1-H)}\;\Rightarrow\;s=${String(length)}\cdot(1-${n(h, 4)})=${n(length * (1 - h), 0)}`,
               },
             ],
           },
           {
-            ask: 'Which single page is the most likely one?',
+            ask: 'Which single page has the highest probability?',
             answer: {
               kind: 'choice',
               options: [
                 {
-                  text: 'The blank page, and it is not typical.',
+                  text: 'The all-white page, and it is not typical.',
                   right: true,
-                  reply: r`White is the likelier value for every pixel, so all white has the highest probability of any single page. A typical page has about ${n(length * p, 0)} black pixels, and there are so many of them that together they take nearly all the probability.`,
+                  reply: r`White is more likely than black at every pixel, so all-white has the highest individual probability. Typical pages have about ${n(length * p, 0)} black pixels and are so numerous that they carry nearly all the probability mass.`,
                 },
                 {
                   text: r`Any page with ${n(length * p, 0)} black pixels.`,
                   reply:
-                    'Those pages are typical, but each one is less likely than the blank page, because every black pixel replaces a likelier white one.',
+                    'Those pages are typical, yet each individual one is less likely than the all-white page because every black pixel lowers the product.',
                 },
                 {
                   text: 'All pages are equally likely.',
                   reply:
-                    'That holds only approximately, and only among the typical ones.',
+                    'Typical sequences have approximately equal probabilities; atypical sequences can be much more or much less likely.',
                 },
               ],
             },
-            hint: 'Compare the probability of one white pixel with that of one black pixel.',
+            hint: 'Compare the probability of one white pixel to one black pixel.',
             solution: [
               {
-                say: r`The blank page has probability $${n(1 - p)}^{${String(length)}}$. Swapping any pixel to black multiplies it by $${n(p)}/${n(1 - p)}$, which is below 1.`,
+                say: r`The all-white page has probability $${n(1 - p)}^{${String(length)}}$. Flipping any pixel to black multiplies that probability by $${n(p)}/${n(1 - p)} < 1$.`,
               },
             ],
           },
@@ -293,9 +295,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'fragile-ones',
-    title: 'A line where only the ones get lost',
-    summary:
-      'The Z-channel with equal use, with the best use, and in the limit.',
+    title: 'Z-channel capacity',
+    summary: 'Uniform input, optimal input, and the high-loss limit.',
     lesson: '/channels',
     part: 1,
     build: (choose) => {
@@ -304,67 +305,68 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const c = zCapacity(p)
       return {
         statement: [
-          r`An optical link sends a pulse for a one and darkness for a zero. Darkness always arrives as darkness. A pulse is missed with probability $p=${n(p)}$ and is then read as a zero.`,
+          r`An optical link sends a light pulse for 1 and darkness for 0. Darkness always arrives as 0; a pulse is missed with probability $p=${n(p)}$ and read as 0.`,
         ],
         parts: [
           {
-            ask: 'How many bits per use get across if zeros and ones are equally likely?',
-            answer: numeric(even, 'bits per use'),
-            hint: r`$I=H(Y)-H(Y|X)$. Only the input 1 leaves doubt about the output.`,
+            ask: 'What is $I(X;Y)$ when 0 and 1 are sent equally often?',
+            answer: numeric(even, 'bits/use'),
+            hint: r`Use $I=H(Y)-H(Y|X)$; only input 1 has nonzero row entropy.`,
             solution: [
               {
-                say: r`A pulse is seen with probability $\frac12(1-p)=${n(0.5 * (1 - p), 4)}$.`,
+                say: r`A pulse arrives with probability $\frac12(1-p)=${n(0.5 * (1 - p), 4)}$:`,
                 tex: r`I=F(${n(0.5 * (1 - p), 4)})-\tfrac12F(${n(p)})=${n(even, 4)}`,
               },
             ],
           },
           {
-            ask: 'What is the capacity?',
-            answer: numeric(c.capacity, 'bits per use'),
-            hint: r`Write $I$ as a function of $s$, the chance that a pulse is seen, and differentiate.`,
+            ask: 'What is the channel capacity?',
+            answer: numeric(c.capacity, 'bits/use'),
+            hint: r`Express $I$ as a function of $s=\Pr(Y=1)$ and maximize.`,
             solution: [
               {
-                say: r`With $s=q(1-p)$ and $k=F(p)/(1-p)=${n(F(p) / (1 - p), 4)}$ the information is $F(s)-ks$. Its slope is zero when $\log_2\frac{1-s}{s}=k$.`,
+                say: r`With $s=q(1-p)$ and $k=F(p)/(1-p)=${n(F(p) / (1 - p), 4)}$, $I=F(s)-ks$. Setting the derivative to zero gives $\log_2\frac{1-s}{s}=k$ and:`,
                 tex: r`C=\log_2(1+2^{-k})=${n(c.capacity, 4)}`,
               },
             ],
           },
           {
-            ask: 'What share of the symbols should be pulses to reach it?',
+            ask: 'What fraction of transmitted symbols should be pulses to reach capacity?',
             answer: numeric(c.noisyShare, '', 3),
-            hint: r`$q=s/(1-p)$ with the $s$ from the last part.`,
+            hint: r`Compute $q=s/(1-p)$ using $s$ from the previous part.`,
             solution: [
               {
-                say: 'Solve for the input share.',
+                say: 'Solve for the optimal input probability $q$:',
                 tex: r`s=\frac{1}{1+2^{k}}=${n(c.noisyShare * (1 - p), 4)},\qquad q=\frac{s}{1-p}=${n(c.noisyShare, 4)}`,
               },
             ],
           },
           {
-            ask: r`As the link gets worse, $p\to1$, what does the best share of pulses tend to?`,
+            ask: r`As $p\to 1$, what does the optimal fraction of pulses approach?`,
             answer: {
               kind: 'choice',
               options: [
                 {
                   text: r`$1/e\approx0.37$`,
                   right: true,
-                  reply: r`Near $p=1$, $k\approx\log_2 e+\log_2\frac1{1-p}$, so $2^{k}\approx\frac{e}{1-p}$ and $q\to\frac1e$.`,
+                  reply: r`Near $p=1$, $k\approx\log_2 e+\log_2\frac1{1-p}$, so $2^k\approx\frac{e}{1-p}$ and $q\to\frac1e$.`,
                 },
                 {
-                  text: '0, since pulses almost never arrive',
+                  text: '0, because pulses almost never arrive',
                   reply:
-                    'With no pulses the output is always zero and nothing is learned. The rare pulse that does arrive carries many bits.',
+                    'Sending no pulses fixes the output at 0 and conveys zero information. Each surviving pulse carries many bits.',
                 },
                 {
-                  text: r`$\frac12$, as in a symmetric channel`,
-                  reply: 'The channel gets less symmetric as p grows.',
+                  text: r`$\frac12$, like a symmetric channel`,
+                  reply:
+                    'The Z-channel becomes more asymmetric as $p$ approaches 1.',
                 },
               ],
             },
             hint: r`Expand $F(p)/(1-p)$ for $p$ close to 1.`,
             solution: [
               {
-                say: r`Let $\epsilon=1-p$. Then $F(p)\approx\epsilon\log_2\frac{e}{\epsilon}$, so $k\approx\log_2\frac e\epsilon$.`,
+                say: r`Let $\epsilon=1-p$. Then $F(p)\approx\epsilon\log_2\frac{e}{\epsilon}$, so $k\approx\log_2\frac e\epsilon$ and:`,
                 tex: r`q=\frac{1}{\epsilon(1+2^k)}\to\frac{1}{\epsilon\cdot e/\epsilon}=\frac1e`,
               },
             ],
@@ -375,8 +377,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'four-phases',
-    title: 'Four phases that slip to a neighbour',
-    summary: 'A symmetric channel, and the temptation to use half the symbols.',
+    title: 'Four-phase slip channel',
+    summary: 'Capacity of a symmetric channel vs. restricting to two phases.',
     lesson: '/channels',
     part: 1,
     build: (choose) => {
@@ -384,45 +386,47 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const four = 2 - F(p) - p
       return {
         statement: [
-          r`A QPSK link shows four phases, 0 to 3. Each symbol arrives intact with probability ${n(1 - p)}. Otherwise it slips to one of its two neighbours on the circle, each with probability ${n(p / 2, 4)}.`,
+          r`A QPSK link uses four phases, 0 to 3. Each symbol arrives intact with probability ${n(1 - p)}, or slips to either adjacent phase on the circle with probability ${n(p / 2, 4)} each.`,
         ],
         parts: [
           {
-            ask: 'What is the capacity with all four phases?',
-            answer: numeric(four, 'bits per use'),
-            hint: r`The channel is symmetric: $C=\log_24-H(\text{one row})$. Use the grouping property for the row.`,
+            ask: 'What is the capacity using all four phases?',
+            answer: numeric(four, 'bits/use'),
+            hint: r`The channel is symmetric: $C=\log_2 4 - H(\text{row})$. Apply the grouping property to one row.`,
             solution: [
               {
-                say: 'Group the two slips: first whether it slipped, then to which side.',
+                say: 'Use the grouping property on a row (slipped or not, then which direction):',
                 tex: r`H(${n(1 - p)},${n(p / 2, 4)},${n(p / 2, 4)})=F(${n(p)})+${n(p)}\cdot1=${n(F(p) + p, 4)}`,
               },
               {
-                say: 'Subtract from 2 bits.',
+                say: r`Subtract from $\log_2 4 = 2$ bits:`,
                 tex: r`C=2-${n(F(p) + p, 4)}=${n(four, 4)}`,
               },
             ],
           },
           {
-            ask: 'A colleague uses only the opposite phases 0 and 2. What is the capacity now?',
-            answer: numeric(1 - p, 'bits per use'),
-            hint: r`Phases 1 and 3 can come from either symbol with the same probability. What does the receiver learn from them?`,
+            ask: 'If you restrict the transmitter to opposite phases 0 and 2, what is the capacity?',
+            answer: numeric(1 - p, 'bits/use'),
+            hint: r`Phases 1 and 3 are equally likely under either input. What kind of channel is that?`,
             solution: [
               {
-                say: r`Receiving 1 or 3 says nothing about which symbol was sent, so together they act as an erasure, which happens with probability $p$.`,
+                say: r`Receiving 1 or 3 gives zero information about whether 0 or 2 was sent, acting as an erasure with probability $p$ (a BEC):`,
                 tex: r`C=1-p=${n(1 - p)}`,
               },
             ],
           },
           {
-            ask: r`For which slip probability do both designs carry the same?`,
+            ask: r`At what slip probability $p$ do both designs have the same capacity?`,
             answer: numeric(0.5, '', 2),
             hint: 'Subtract the two capacities.',
             solution: [
               {
-                say: 'The difference is the capacity of a BSC, which is never negative.',
+                say: 'The difference equals the capacity of a BSC:',
                 tex: r`\big(2-F(p)-p\big)-(1-p)=1-F(p)=0\iff p=\tfrac12`,
               },
-              { say: 'Everywhere else, four phases carry more.' },
+              {
+                say: 'For every other $p$, using all four phases yields strictly higher capacity.',
+              },
             ],
           },
         ],
@@ -431,8 +435,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'spare-symbol',
-    title: 'One symbol the noise cannot touch',
-    summary: 'Add a clean symbol to a noisy binary channel.',
+    title: 'Adding a clean symbol to a BSC',
+    summary: 'Switched-channel capacity with a noiseless third symbol.',
     lesson: '/channels',
     part: 1,
     build: (choose) => {
@@ -441,35 +445,35 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const c = Math.log2(2 ** c1 + 1)
       return {
         statement: [
-          r`A transmitter can send +1 or −1, which the receiver confuses with probability $p=${n(p)}$, or stay silent. The receiver always recognises silence.`,
+          r`A transmitter can send +1 or −1, which flip into each other with probability $p=${n(p)}$, or stay silent. The receiver always recognizes silence without error.`,
         ],
         parts: [
           {
-            ask: r`What is the capacity if silence is never used?`,
-            answer: numeric(c1, 'bits per use'),
-            hint: 'It is a binary symmetric channel.',
+            ask: r`What is the capacity without using silence?`,
+            answer: numeric(c1, 'bits/use'),
+            hint: 'Without silence, the channel is a standard BSC.',
             solution: [
-              { say: 'Directly:', tex: r`C_1=1-F(${n(p)})=${n(c1, 4)}` },
+              { say: 'BSC capacity:', tex: r`C_1=1-F(${n(p)})=${n(c1, 4)}` },
             ],
           },
           {
-            ask: 'And with silence as a third symbol?',
-            answer: numeric(c, 'bits per use'),
-            hint: r`Choosing between "speak" and "stay silent" is itself information. Maximise $F(a)+a\,C_1$.`,
+            ask: 'What is the capacity with silence included?',
+            answer: numeric(c, 'bits/use'),
+            hint: r`Treat this as switching between the BSC ($C_1$) and a 1-symbol channel ($C_2=0$), or maximize $F(a)+a\,C_1$.`,
             solution: [
               {
-                say: r`Speak a share $a$ of the time: $I=F(a)+a\,C_1$. The maximum follows from $\log_2\frac{1-a}{a}+C_1=0$.`,
+                say: r`Sending $\pm 1$ with probability $a$ gives $I=F(a)+a\,C_1$. Maximizing over $a$ gives the switched-channel formula:`,
                 tex: r`C=\log_2\!\big(2^{C_1}+2^{0}\big)=\log_2(${n(2 ** c1, 4)}+1)=${n(c, 4)}`,
               },
             ],
           },
           {
-            ask: 'What share of the time should the transmitter stay silent?',
+            ask: 'What fraction of the time should the transmitter stay silent?',
             answer: numeric(1 / (2 ** c1 + 1), '', 3),
-            hint: r`$1-a$ from the last part.`,
+            hint: r`Evaluate $1-a$ from the switched-channel optimum.`,
             solution: [
               {
-                say: 'The clean symbol gets the share',
+                say: 'The optimal probability of silence is:',
                 tex: r`1-a=\frac{1}{2^{C_1}+1}=${n(1 / (2 ** c1 + 1), 4)}`,
               },
             ],
@@ -480,8 +484,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'relay-chain',
-    title: 'A chain of repeaters',
-    summary: 'Forward raw bits or decode at each hop.',
+    title: 'Cascaded relays',
+    summary: 'Forwarding raw bits vs. decode-and-forward across hops.',
     lesson: '/channels',
     part: 1,
     build: (choose) => {
@@ -490,38 +494,38 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const flip = cascadeFlip(p, hops)
       return {
         statement: [
-          r`A bit crosses ${String(hops)} radio hops. Each one flips it with probability ${n(p)}, independently.`,
+          r`A bit crosses ${String(hops)} independent radio hops, each flipping it with probability ${n(p)}.`,
         ],
         parts: [
           {
-            ask: 'If each relay just repeats the bit it received, what is the flip probability from end to end?',
+            ask: 'If every relay simply forwards its received bit, what is the end-to-end flip probability?',
             answer: numeric(flip, '', 4),
-            hint: r`Track $1-2p$: it multiplies from hop to hop.`,
+            hint: r`The factor $1-2p$ multiplies across hops.`,
             solution: [
               {
-                say: 'An even number of flips cancels, so',
+                say: 'An odd number of flips causes an end-to-end error:',
                 tex: r`p_{\text{end}}=\tfrac12\big(1-(1-2p)^{${String(hops)}}\big)=\tfrac12\big(1-${n(1 - 2 * p)}^{${String(hops)}}\big)=${n(flip, 4)}`,
               },
             ],
           },
           {
-            ask: 'What is the capacity of that chain?',
-            answer: numeric(bscCapacity(flip), 'bits per use'),
-            hint: 'A chain of BSCs is a BSC.',
+            ask: 'What is the capacity of that raw-forwarding chain?',
+            answer: numeric(bscCapacity(flip), 'bits/use'),
+            hint: 'A cascade of BSCs is an equivalent BSC with flip probability $p_{\\text{end}}$.',
             solution: [
               {
-                say: 'With the end-to-end flip probability,',
+                say: 'Plug $p_{\\text{end}}$ into the BSC capacity formula:',
                 tex: r`C=1-F(${n(flip, 4)})=${n(bscCapacity(flip), 4)}`,
               },
             ],
           },
           {
-            ask: 'And if every relay decodes long codewords and encodes them again?',
-            answer: numeric(bscCapacity(p), 'bits per use'),
-            hint: 'Each hop starts clean.',
+            ask: 'What is the capacity if every relay decodes and re-encodes long codewords?',
+            answer: numeric(bscCapacity(p), 'bits/use'),
+            hint: 'For a fixed number of hops, long codes keep end-to-end error arbitrarily small below single-hop capacity.',
             solution: [
               {
-                say: 'Below the capacity of one hop every relay recovers the message, so the chain carries as much as a single hop.',
+                say: 'At any rate below single-hop capacity, every relay recovers the message reliably:',
                 tex: r`C=1-F(${n(p)})=${n(bscCapacity(p), 4)}`,
               },
             ],
@@ -532,8 +536,9 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'camera-link',
-    title: 'Will the camera fit?',
-    summary: 'Use the coding theorem and its converse on a real decision.',
+    title: 'Drone camera link',
+    summary:
+      'Applying the channel coding theorem and Fano bound to a link budget.',
     lesson: '/coding-theorem',
     part: 1,
     build: (choose) => {
@@ -545,71 +550,71 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const floor = bisect((b) => share * (1 - F(b)) - c, 1e-6, 0.5)
       return {
         statement: [
-          r`A drone radio sends 1000 binary symbols per millisecond over a symmetric channel that flips each with probability $p=${n(p)}$. The camera produces ${String(rate)} kbit/s after compression, and compressed bits look like fair coin flips.`,
+          r`A drone radio transmits 1000 binary symbols per millisecond over a BSC with flip probability $p=${n(p)}$. A compressed camera stream produces ${String(rate)} kbit/s of uniform, independent bits.`,
         ],
         parts: [
           {
-            ask: 'What is the capacity of the radio in kbit/s?',
+            ask: 'What is the radio capacity in kbit/s?',
             answer: numeric(1000 * c, 'kbit/s', 0),
-            hint: '1000 symbols per millisecond are 1000 thousand symbols per second.',
+            hint: '1000 symbols/ms equals 1000 ksym/s.',
             solution: [
               {
-                say: 'Capacity per use times uses per second:',
+                say: 'Multiply capacity per use by symbol rate:',
                 tex: r`C=(1-F(${n(p)}))\cdot1000=${n(1000 * c, 0)}\ \text{kbit/s}`,
               },
             ],
           },
           {
-            ask: 'Can a good enough code deliver the stream without errors?',
+            ask: 'Can a strong enough code deliver the stream reliably (with arbitrarily small error)?',
             answer: {
               kind: 'choice',
               options: [
                 {
-                  text: 'No, whatever the code',
+                  text: 'No, for any code',
                   right: true,
-                  reply: r`The rate is above capacity. By the converse the error probability stays away from zero for every code and every length.`,
+                  reply: r`Since $R > C$, the converse guarantees that error probability stays bounded away from zero for every code and block length.`,
                 },
                 {
-                  text: 'Yes, with a long enough codeword',
+                  text: 'Yes, with a long enough block code',
                   reply:
-                    'Length helps only below capacity. Here it makes packet loss certain.',
+                    'Longer blocks drive error to zero only when $R < C$. Above capacity they drive packet error toward 1.',
                 },
                 {
-                  text: 'Yes, with feedback',
+                  text: 'Yes, if feedback is added',
                   reply:
-                    'Feedback does not raise the capacity of a memoryless channel.',
+                    'Feedback does not increase the capacity of a memoryless channel.',
                 },
               ],
             },
-            hint: 'Compare the two rates.',
+            hint: 'Compare the source bit rate $R$ with the radio capacity $C$.',
             solution: [
               {
-                say: r`$R=${String(rate)}$ kbit/s and $C=${n(1000 * c, 0)}$ kbit/s, so $R>C$.`,
+                say: r`Because $R=${String(rate)}$ kbit/s exceeds $C=${n(1000 * c, 0)}$ kbit/s, reliable transmission is impossible.`,
               },
             ],
           },
           {
-            ask: 'If you send it anyway, what is the lowest bit error rate that theory allows?',
+            ask: 'If transmitted anyway, what is the lowest theoretically possible bit error rate?',
             answer: numeric(floor, '', 4),
-            hint: r`Solve $R\,(1-F(P_b))=C$ for $P_b$, numerically or with the figure in lesson 4.`,
+            hint: r`Solve $R\,(1-F(P_b))=C$ for $P_b$ numerically or using the Fano plot in lesson 4.`,
             solution: [
               {
-                say: 'The information that must survive per camera bit is limited by',
+                say: 'Apply the per-bit Fano bound:',
                 tex: r`1-F(P_b)=\frac{C}{R}=${n(c / share, 4)}\;\Rightarrow\;F(P_b)=${n(1 - c / share, 4)}`,
               },
               {
-                say: 'Invert the binary entropy function.',
+                say: 'Invert the binary entropy function:',
                 tex: r`P_b\approx${n(floor, 4)}`,
               },
             ],
           },
           {
-            ask: 'How many symbols per second would the radio need for an error-free stream, at least?',
-            answer: numeric(rate / c, 'thousand symbols per second', 0),
-            hint: r`Set $R=C$.`,
+            ask: 'What asymptotic symbol-rate threshold (in thousand symbols/s) is required for reliable transmission?',
+            answer: numeric(rate / c, 'ksym/s', 0),
+            hint: r`Set the required bit rate equal to the channel capacity in kbit/s.`,
             solution: [
               {
-                say: 'Divide the bit rate by the capacity per symbol.',
+                say: 'Divide the bit rate by capacity per symbol:',
                 tex: r`\frac{${String(rate)}}{${n(c, 4)}}=${n(rate / c, 0)}`,
               },
             ],
@@ -620,8 +625,9 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'probe-downlink',
-    title: 'Downlink from a small satellite',
-    summary: 'Capacity, the value of more bandwidth and the energy per bit.',
+    title: 'Small satellite downlink',
+    summary:
+      'AWGN capacity, doubling bandwidth, wideband limit, and $E_b/N_0$.',
     lesson: '/gaussian',
     part: 1,
     build: (choose) => {
@@ -634,53 +640,53 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const ebn0 = minEbN0(c / b)
       return {
         statement: [
-          r`A satellite signal arrives with $P/N_0=${n(power)}$ MHz and uses a band of $B=${n(b)}$ MHz. The noise is white and Gaussian.`,
+          r`A satellite signal arrives with $P/N_0=${n(power)}$ MHz over a passband of $B=${n(b)}$ MHz in white Gaussian noise.`,
         ],
         parts: [
           {
             ask: 'What is the capacity?',
             answer: numeric(c, 'Mbit/s'),
-            hint: r`$C=B\log_2(1+\frac{P}{N_0B})$.`,
+            hint: r`Use $C=B\log_2(1+\frac{P}{N_0B})$.`,
             solution: [
               {
-                say: r`The SNR is ${n(snr)}.`,
+                say: r`The SNR is $P/(N_0B)=${n(snr)}$:`,
                 tex: r`C=${n(b)}\log_2(1+${n(snr)})=${n(c)}\ \text{Mbit/s}`,
               },
             ],
           },
           {
-            ask: 'The band is doubled and the power stays. What is the capacity now?',
+            ask: 'If bandwidth doubles while $P/N_0$ stays fixed, what is the new capacity?',
             answer: numeric(wide, 'Mbit/s'),
-            hint: 'The noise power doubles too.',
+            hint: 'Doubling $B$ also doubles total noise power $N_0 B$, halving SNR.',
             solution: [
               {
-                say: r`The SNR falls to ${n(snr / 2)}.`,
+                say: r`The SNR halves to ${n(snr / 2)}:`,
                 tex: r`C=${n(2 * b)}\log_2(1+${n(snr / 2)})=${n(wide)}\ \text{Mbit/s}`,
               },
             ],
           },
           {
-            ask: 'What is the most that any amount of bandwidth could give?',
+            ask: 'What is the capacity in the limit of infinite bandwidth?',
             answer: numeric(limit, 'Mbit/s'),
-            hint: r`Let $B\to\infty$ and use $\ln(1+x)\approx x$.`,
+            hint: r`Take $B\to\infty$ using $\ln(1+x)\approx x$.`,
             solution: [
               {
-                say: 'The wideband limit is',
+                say: 'Evaluate the wideband limit:',
                 tex: r`\frac{P}{N_0\ln2}=\frac{${n(power)}}{\ln2}=${n(limit)}\ \text{Mbit/s}`,
               },
             ],
           },
           {
-            ask: r`Working exactly at capacity in the original band, what is $E_b/N_0$ in dB?`,
+            ask: r`Operating at capacity in the original band, what is $E_b/N_0$ in dB?`,
             answer: numeric(toDb(ebn0), 'dB', 2),
-            hint: r`$\frac{E_b}{N_0}=\frac{P/N_0}{R}$.`,
+            hint: r`Use $\frac{E_b}{N_0}=\frac{P/N_0}{R}$.`,
             solution: [
               {
-                say: 'Energy per bit is power divided by rate.',
+                say: 'Divide $P/N_0$ by the bit rate $C$:',
                 tex: r`\EbN=\frac{${n(power)}}{${n(c)}}=${n(ebn0)}=${n(toDb(ebn0), 2)}\ \text{dB}`,
               },
               {
-                say: r`Every working link is above the floor of −1.59 dB.`,
+                say: r`As required by theory, this lies above the −1.59 dB Shannon limit.`,
               },
             ],
           },
@@ -690,8 +696,9 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'sign-only',
-    title: 'A receiver that keeps only the sign',
-    summary: 'Turn a Gaussian channel into a BSC and count the damage.',
+    title: 'Hard-decision BPSK receiver',
+    summary:
+      'Quantifying the capacity loss of keeping only the sign of each sample.',
     lesson: '/gaussian',
     part: 1,
     build: (choose) => {
@@ -702,64 +709,64 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const full = 0.5 * Math.log2(1 + snr)
       return {
         statement: [
-          r`A cheap receiver samples a real signal $\pm A$ in Gaussian noise of standard deviation $\sigma=A/${n(amplitude)}$ and stores only the sign of each sample. Use $Q(${n(amplitude)})=${n(p, 4)}$.`,
+          r`A receiver samples a real BPSK signal $\pm A$ in Gaussian noise with standard deviation $\sigma=A/${n(amplitude)}$ and keeps only the sign of each sample. Use $Q(${n(amplitude)})=${n(p, 4)}$.`,
         ],
         parts: [
           {
-            ask: 'With which probability is a stored sign wrong?',
+            ask: 'What is the probability that a sign decision is wrong?',
             answer: numeric(p, '', 4),
-            hint: r`The noise must exceed $A$ in the wrong direction.`,
+            hint: r`An error occurs when the noise exceeds $A$ in the opposite direction.`,
             solution: [
               {
-                say: 'The tail of the Gaussian beyond the amplitude:',
+                say: 'Evaluate the Gaussian tail probability:',
                 tex: r`p=Q(A/\sigma)=Q(${n(amplitude)})=${n(p, 4)}`,
               },
             ],
           },
           {
-            ask: 'What is the capacity after the sign is taken?',
-            answer: numeric(hard, 'bits per use'),
-            hint: 'The channel from the bit to the sign is a BSC.',
+            ask: 'What is the capacity after the hard sign decision?',
+            answer: numeric(hard, 'bits/use'),
+            hint: 'From transmitted bit to detected sign, the channel is a BSC.',
             solution: [
               {
-                say: 'So',
+                say: 'Compute the BSC capacity:',
                 tex: r`C=1-F(${n(p, 4)})=${n(hard, 4)}`,
               },
             ],
           },
           {
-            ask: 'What is the capacity of the Gaussian channel itself, with any input of the same power?',
-            answer: numeric(full, 'bits per use'),
-            hint: 'The channel is real.',
+            ask: 'What is the unrestricted capacity of the underlying real AWGN channel at the same power?',
+            answer: numeric(full, 'bits/use'),
+            hint: r`Use the real AWGN capacity formula with factor $\frac12$.`,
             solution: [
               {
-                say: r`The SNR is $${n(amplitude)}^2=${n(snr)}$.`,
+                say: r`With $\SNR=${n(amplitude)}^2=${n(snr)}$:`,
                 tex: r`C=\tfrac12\log_2(1+${n(snr)})=${n(full, 4)}`,
               },
             ],
           },
           {
-            ask: 'Two things separate the last two numbers. Which ones?',
+            ask: 'What two effects explain the gap between those two capacities?',
             answer: {
               kind: 'choice',
               options: [
                 {
-                  text: 'The input is limited to two points, and the receiver throws information away.',
+                  text: 'Binary input constraint and hard-decision quantization at the receiver.',
                   right: true,
                   reply:
-                    'With soft samples the same two-point input would land between the two values.',
+                    'Soft-input BPSK would sit between the two numbers, recovering the quantization loss but still below Gaussian input capacity.',
                 },
                 {
-                  text: 'The noise is not Gaussian, and the code is too short.',
+                  text: 'Non-Gaussian noise and finite block length.',
                   reply:
-                    'The noise is Gaussian by assumption, and capacity already allows any code length.',
+                    'The noise is Gaussian by definition, and capacity already allows arbitrarily long codes.',
                 },
               ],
             },
-            hint: 'Look at the transmitter and at the receiver.',
+            hint: 'Consider what is restricted at the transmitter and what is discarded at the receiver.',
             solution: [
               {
-                say: r`Capacity needs a Gaussian input, and data processing says that $I(X;\text{sign}(Y))\le I(X;Y)$.`,
+                say: r`Gaussian capacity requires a Gaussian input, and by data processing $I(X;\text{sign}(Y))\le I(X;Y)$.`,
               },
             ],
           },
@@ -769,8 +776,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'sensor-energy',
-    title: 'The least energy for a reading',
-    summary: 'Turn −1.59 dB into joules.',
+    title: 'Minimum energy for a sensor burst',
+    summary: 'Converting the −1.59 dB Shannon limit into joules.',
     lesson: '/gaussian',
     part: 1,
     build: (choose) => {
@@ -783,38 +790,38 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const penalty = toDb(minEbN0(eta) / Math.LN2)
       return {
         statement: [
-          r`A buried sensor must deliver ${String(kbit)} kbit. The path loss to the receiver is ${String(loss)} dB and the receiver noise density is $N_0=4\cdot10^{-21}$ W/Hz.`,
+          r`A buried sensor must transmit ${String(kbit)} kbit over a link with ${String(loss)} dB path loss and receiver noise density $N_0=4\cdot10^{-21}$ W/Hz.`,
         ],
         parts: [
           {
-            ask: 'How much transmit energy does each bit need at the very least?',
+            ask: 'What is the minimum transmit energy per bit?',
             answer: numeric(perBit * 1e9, 'nJ', perBit * 1e9 < 0.1 ? 4 : 2),
-            hint: r`At the receiver $E_b\ge N_0\ln2$. The path loss multiplies it.`,
+            hint: r`At the receiver, $E_b\ge N_0\ln 2$; scale up by the path loss.`,
             solution: [
               {
-                say: 'Refer the minimum energy back to the transmitter.',
+                say: 'Scale the minimum received energy back to the transmitter:',
                 tex: r`E_b=N_0\ln2\cdot10^{${String(loss / 10)}}=4\cdot10^{-21}\ln2\cdot10^{${String(loss / 10)}}=${n(perBit * 1e9, 4)}\ \text{nJ}`,
               },
             ],
           },
           {
-            ask: 'And the whole reading?',
+            ask: 'What is the minimum total energy for the entire burst?',
             answer: numeric(total * 1e6, 'µJ', total * 1e6 < 1 ? 4 : 1),
-            hint: 'Multiply by the number of bits. Mind the units.',
+            hint: 'Multiply energy per bit by total bits (watch nJ vs. µJ).',
             solution: [
               {
-                say: 'In total',
+                say: 'Multiply by the burst size:',
                 tex: r`${String(kbit)}\cdot10^3\cdot${n(perBit * 1e9, 4)}\ \text{nJ}=${n(total * 1e6, 4)}\ \mu\text{J}`,
               },
             ],
           },
           {
-            ask: r`That limit needs unlimited bandwidth. How many more decibels does a link at ${String(eta)} b/s/Hz need?`,
+            ask: r`That limit assumes infinite bandwidth. How many extra dB are needed at spectral efficiency $\eta=${String(eta)}$ b/s/Hz?`,
             answer: numeric(penalty, 'dB', 2),
-            hint: r`Compare $\frac{2^\eta-1}{\eta}$ with $\ln2$.`,
+            hint: r`Take the dB ratio of $\frac{2^\eta-1}{\eta}$ to $\ln 2$.`,
             solution: [
               {
-                say: 'The ratio of the two minimum energies is',
+                say: r`Compare the required $E_b/N_0$ at $\eta$ against $\ln 2$:`,
                 tex: r`10\log_{10}\frac{(2^{${String(eta)}}-1)/${String(eta)}}{\ln2}=${n(penalty, 2)}\ \text{dB}`,
               },
             ],
@@ -825,8 +832,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'three-bands',
-    title: 'Three bands, one amplifier',
-    summary: 'Water-filling by hand, with the level at which each band opens.',
+    title: 'Water-filling over three subbands',
+    summary: 'Finding the water level, powers, rate, and activation threshold.',
     lesson: '/parallel',
     part: 1,
     build: (choose) => {
@@ -845,58 +852,58 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const list = floors.slice(0, w.active).map((f) => n(f))
       return {
         statement: [
-          r`Three independent complex channels have noise-to-gain ratios $1/g_i=${floors.map((f) => n(f)).join(r`,\;`)}$. The transmitter has total power $P=${n(power)}$ and knows all three.`,
+          r`Three independent complex channels have noise-to-gain ratios $1/g_i=${floors.map((f) => n(f)).join(r`,\;`)}$. The transmitter has total power $P=${n(power)}$ and knows all three gains.`,
         ],
         parts: [
           {
             ask: r`What is the water level $\nu$?`,
             answer: numeric(w.level, ''),
-            hint: 'Assume all three are in use, compute the level and check it against the highest floor.',
+            hint: r`Start assuming all three channels are active; drop the highest floor if $\nu$ falls below it.`,
             solution: [
               {
-                say: r`With all three, $\nu=\frac{${n(power)}+${n(f1 + f2 + f3)}}{3}=${n((power + f1 + f2 + f3) / 3)}$, against a highest floor of ${n(f3)}.${w.active < 3 ? ' The water does not rise above that floor, so the third channel gets nothing. Drop it.' : ''}`,
+                say: r`Trying all three gives $\nu=\frac{${n(power)}+${n(f1 + f2 + f3)}}{3}=${n((power + f1 + f2 + f3) / 3)}$, compared against the highest floor ${n(f3)}.${w.active < 3 ? ' Since $\\nu$ is at or below that floor, channel 3 gets zero power and is dropped.' : ''}`,
               },
               {
-                say: r`With ${String(w.active)} in use:`,
+                say: r`With ${String(w.active)} active channels:`,
                 tex: r`\nu=\frac{${n(power)}+${list.join('+')}}{${String(w.active)}}=${n(w.level)}`,
               },
             ],
           },
           {
-            ask: 'How much power goes to the best channel?',
+            ask: 'How much power is allocated to the strongest channel?',
             answer: numeric(w.powers[0] ?? 0, ''),
-            hint: 'Level minus floor.',
+            hint: r`Compute $P_1 = \nu - 1/g_1$.`,
             solution: [
               {
-                say: 'The powers are level minus floor, or zero:',
+                say: 'Subtract each floor from the water level (clipping at zero):',
                 tex: r`P_1,P_2,P_3=${w.powers.map((x) => n(x)).join(r`,\;`)}`,
               },
             ],
           },
           {
-            ask: 'What is the total rate?',
-            answer: numeric(w.total, 'bits per use'),
-            hint: r`For a channel in use, $1+g_iP_i=g_i\nu$.`,
+            ask: 'What is the total capacity?',
+            answer: numeric(w.total, 'bits/use'),
+            hint: r`On each active channel, $1+g_iP_i=g_i\nu=\nu/(1/g_i)$.`,
             solution: [
               {
-                say: 'Add the rates of the channels in use.',
+                say: 'Sum the rates of the active channels:',
                 tex: r`C=${floors
                   .slice(0, w.active)
                   .map((f) => r`\log_2\tfrac{${n(w.level)}}{${n(f)}}`)
                   .join('+')}=${n(w.total)}`,
               },
               {
-                say: r`Equal power on all three would give ${n(uniform)} bits per use.`,
+                say: r`For comparison, equal power across all three yields ${n(uniform)} bits/use.`,
               },
             ],
           },
           {
-            ask: 'Above which total power does the third channel get a share?',
+            ask: 'Above what total power $P$ does the third channel become active?',
             answer: numeric(open3, ''),
-            hint: 'The level must reach its floor.',
+            hint: 'Set the water level equal to the third floor.',
             solution: [
               {
-                say: r`At $\nu=${n(f3)}$ the first two channels hold`,
+                say: r`When $\nu=${n(f3)}$, the first two channels hold:`,
                 tex: r`P=(${n(f3)}-${n(f1)})+(${n(f3)}-${n(f2)})=${n(open3)}`,
               },
             ],
@@ -907,8 +914,8 @@ export const PART_ONE: ReadonlyArray<Problem> = [
   },
   {
     id: 'coupled-antennas',
-    title: 'Two antennas that leak into each other',
-    summary: 'Singular values, water-filling and when to send two streams.',
+    title: 'Coupled 2×2 MIMO channel',
+    summary: 'Singular values, water-filling, and CSIT vs. no-CSIT capacity.',
     lesson: '/parallel',
     part: 1,
     build: (choose) => {
@@ -924,62 +931,62 @@ export const PART_ONE: ReadonlyArray<Problem> = [
       const blind = uniformRate(gains, power)
       return {
         statement: [
-          r`A link has two transmit and two receive antennas with`,
-          r`$\mathbf H=\begin{bmatrix}1&${n(c)}\\${n(c)}&1\end{bmatrix}$, $N_0=1$ and total transmit power $P=${n(power)}$. Both ends know $\mathbf H$.`,
+          r`A $2\times 2$ MIMO link has channel matrix`,
+          r`$\mathbf H=\begin{bmatrix}1&${n(c)}\\${n(c)}&1\end{bmatrix}$, noise $N_0=1$, and total transmit power $P=${n(power)}$. Both ends know $\mathbf H$.`,
         ],
         parts: [
           {
-            ask: 'What is the largest singular value?',
+            ask: r`What is the largest singular value $\sigma_1$?`,
             answer: numeric(s[0], ''),
-            hint: r`Try the directions $\frac{1}{\sqrt2}(1,1)$ and $\frac1{\sqrt2}(1,-1)$.`,
+            hint: r`Test the symmetric eigenvectors $\frac{1}{\sqrt2}(1,1)$ and $\frac1{\sqrt2}(1,-1)$.`,
             solution: [
               {
-                say: 'Those two directions keep their direction through the channel, so',
+                say: 'Because $\\mathbf H$ is symmetric, those orthogonal directions scale by $1\\pm c$:',
                 tex: r`\sigma_1=1+${n(c)}=${n(s[0])},\qquad\sigma_2=1-${n(c)}=${n(s[1])}`,
               },
               {
-                say: 'Check with the total energy of the matrix.',
+                say: 'Check the squared Frobenius norm:',
                 tex: r`\sigma_1^2+\sigma_2^2=${n(s[0] ** 2 + s[1] ** 2, 4)}=2(1+${n(c * c, 4)})`,
               },
             ],
           },
           {
-            ask: 'Above which power is a second stream worth sending?',
+            ask: 'Above what total power $P$ does the second stream become active?',
             answer: numeric(threshold, ''),
-            hint: 'Water-filling over two channels: the level must pass the higher floor.',
+            hint: r`Water-filling activates stream 2 once $\nu > 1/\sigma_2^2$.`,
             solution: [
               {
-                say: r`The floors are $1/\sigma_1^2=${n(1 / s[0] ** 2)}$ and $1/\sigma_2^2=${n(1 / s[1] ** 2)}$.`,
+                say: r`The two floors are $1/\sigma_1^2=${n(1 / s[0] ** 2)}$ and $1/\sigma_2^2=${n(1 / s[1] ** 2)}$, so stream 2 opens above:`,
                 tex: r`P>\frac1{\sigma_2^2}-\frac1{\sigma_1^2}=${n(threshold)}`,
               },
             ],
           },
           {
-            ask: r`What is the capacity at $P=${n(power)}$?`,
-            answer: numeric(w.total, 'bits per use'),
+            ask: r`What is the MIMO capacity at $P=${n(power)}$?`,
+            answer: numeric(w.total, 'bits/use'),
             hint:
               w.active === 2
-                ? 'Both streams are active.'
-                : 'Only one stream is active.',
+                ? 'Both streams receive power.'
+                : 'Only the stronger stream receives power.',
             solution: [
               w.active === 2
                 ? {
-                    say: r`The level is $\nu=\frac12(${n(power)}+${n(1 / s[0] ** 2)}+${n(1 / s[1] ** 2)})=${n(w.level)}$ and the powers are ${n(w.powers[0] ?? 0)} and ${n(w.powers[1] ?? 0)}.`,
+                    say: r`The water level is $\nu=\frac12(${n(power)}+${n(1 / s[0] ** 2)}+${n(1 / s[1] ** 2)})=${n(w.level)}$, giving powers ${n(w.powers[0] ?? 0)} and ${n(w.powers[1] ?? 0)}:`,
                     tex: r`C=\log_2(\sigma_1^2\nu)+\log_2(\sigma_2^2\nu)=${n(w.rates[0] ?? 0)}+${n(w.rates[1] ?? 0)}=${n(w.total)}`,
                   }
                 : {
-                    say: 'All the power goes to the strong stream.',
+                    say: 'All power goes to the first singular mode:',
                     tex: r`C=\log_2(1+${n(gains[0] ?? 0)}\cdot${n(power)})=${n(w.total)}`,
                   },
             ],
           },
           {
-            ask: r`At the same power, what rate is possible if only the receiver knows $\mathbf H$?`,
-            answer: numeric(blind, 'bits per use'),
-            hint: 'The transmitter has no preferred direction, so each antenna gets half the power.',
+            ask: r`At the same power $P$, what rate is achieved if only the receiver knows $\mathbf H$?`,
+            answer: numeric(blind, 'bits/use'),
+            hint: 'Without CSIT, transmit equal power $P/2$ on each antenna.',
             solution: [
               {
-                say: r`Both streams get $P/2=${n(power / 2)}$.`,
+                say: r`Each singular mode receives power $P/2=${n(power / 2)}$:`,
                 tex: r`\log_2(1+${n(gains[0] ?? 0, 4)}\cdot${n(power / 2)})+\log_2(1+${n(gains[1] ?? 0, 4)}\cdot${n(power / 2)})=${n(blind)}`,
               },
             ],

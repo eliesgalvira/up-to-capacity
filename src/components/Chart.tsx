@@ -431,7 +431,7 @@ export function Chart({
         <details className="mt-1 text-[0.85rem]">
           <summary className="inline-flex items-center gap-1.5 text-soft hover:text-ink">
             <span className="chevron inline-block transition-transform">▸</span>
-            Values as a table
+            Table of values
           </summary>
           <div className="scroll-x mt-2">
             <table className="w-full border-collapse font-mono">

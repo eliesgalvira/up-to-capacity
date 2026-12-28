@@ -13,48 +13,48 @@ const r = String.raw
 export function ManyUsersPage() {
   return (
     <Lesson
-      lead="For one link, fading is a nuisance. For a cell with many users, someone always has a good channel, and the more it moves the better."
+      lead="On a single constant-power link, fading lowers capacity. In a cell with many independently fading users, someone almost always has a strong channel, turning fading into a source of gain."
       sections={[
         {
           id: 'no-csit',
-          title: 'Users who do not know their channel',
+          title: 'Fading uplink without CSIT',
           body: (
             <>
-              <P>{r`$K$ users with independent Rayleigh fading transmit all the time with power $P$ each. The receiver decodes them jointly. The sum rate averages over the *sum* of the channel energies:`}</P>
+              <P>{r`Suppose $K$ users with i.i.d. Rayleigh fading transmit continuously at power $P$ each, and the base station decodes them jointly. The ergodic sum capacity averages over the sum of their channel energies:`}</P>
               <Eq>{r`C_{\text{sum}}=\E\left[\log_2\!\left(1+\frac{P}{N_0}\sum_{k=1}^K|h_k|^2\right)\right]`}</Eq>
-              <P>{r`This is the formula for $K$ receive antennas in [lesson 9](/fast-fading#ergodic), so the same sandwich holds. The sum rate lies between that of $K-1$ and $K$ users without fading. With many users the fading averages out.`}</P>
-              <P>{r`FDMA puts one user in each band, so each band fades alone:`}</P>
+              <P>{r`Mathematically, this matches $K$-branch receive MRC in [lesson 9](/fast-fading#ergodic). The same bounds apply: sum capacity sits between the non-fading sum rates of $K-1$ and $K$ users, so fading averages out as $K$ grows.`}</P>
+              <P>{r`Under FDMA, each user occupies its own subband and fades alone, losing the averaging across users:`}</P>
               <Eq>{r`C_{\text{FDMA}}=\E\left[\log_2\!\left(1+\frac{KP}{N_0}|h|^2\right)\right]<C_{\text{sum}}\quad(K\ge2)`}</Eq>
-              <Slip>{r`Without fading, FDMA is optimal for users of equal strength. In fast fading it is never optimal, even when all users have the same statistics.`}</Slip>
+              <Slip>{r`In an AWGN uplink, equal-bandwidth FDMA is sum-optimal for symmetric users. In fast fading, FDMA is strictly suboptimal for all $K\ge 2$ even when users have identical statistics.`}</Slip>
             </>
           ),
         },
         {
           id: 'best-user',
-          title: 'Let the best user talk',
+          title: 'Opportunistic scheduling and multiuser diversity',
           body: (
             <>
-              <P>{r`Now everyone knows the channels. At each instant the sum rate depends on the received power $\sum_kP_k|h_k|^2$. For a given total transmit power it is largest when all of it comes from the user with the best channel.`}</P>
+              <P>{r`With CSIT at every user, instantaneous sum capacity depends on total received power $\sum_k P_k|h_k|^2$. For any total transmit power budget at a given slot, received power is maximized by assigning all of it to the single user with the largest $|h_k|^2$.`}</P>
               <Result
-                name="Opportunistic transmission"
+                name="Opportunistic sum capacity"
                 tex={r`C_{\text{sum}}=\E\left[\log_2\!\left(1+\frac{P(\beta_{\max})\,\beta_{\max}}{N_0}\right)\right],\qquad P(\beta_{\max})=\Big(\nu-\frac{N_0}{\beta_{\max}}\Big)^{\!+}`}
-                when={r`$\beta_{\max}=\max_k|h_k|^2$. Each user's average power is still $P$, because all users have the same statistics. The total average is $KP$.`}
+                when={r`$\beta_{\max}=\max_k|h_k|^2$. By symmetry each user still averages power $P$, giving total average power $KP$.`}
               />
-              <P>{r`The best of $K$ exponentials has mean $1+\frac12+\dots+\frac1K\approx\ln K+0.58$. It keeps growing, and it is almost never small.`}</P>
+              <P>{r`The maximum of $K$ unit-mean exponentials has mean $H_K=1+\frac12+\dots+\frac1K\approx\ln K+0.58$. It grows logarithmically with $K$ and rarely falls near zero.`}</P>
               <BestUserFigure />
-              <P>{r`This is **multiuser diversity**. It adds rate on top of the channel without fading, whereas the diversity of lesson 8 only repaired the damage.`}</P>
+              <P>{r`This gain is **multiuser diversity**. Whereas antenna diversity (lesson 8) only mitigates fading losses, opportunistic scheduling exploits fading peaks to exceed the non-fading AWGN capacity.`}</P>
               <SumCapacityFigure />
               <Ask
-                question={r`At 0 dB with 16 users, which system carries the most?`}
+                question={r`At total mean SNR $KP/N_0 = 0$ dB with 16 users, which system achieves the highest sum rate?`}
                 options={[
                   {
-                    text: 'Rayleigh fading with full channel knowledge',
+                    text: 'Rayleigh fading with CSIT (best user transmits)',
                     right: true,
-                    reply: r`It carries more than twice what the channel without fading does. The scheduler rides the peaks.`,
+                    reply: r`Scheduling the strongest user gives 2.08 b/s/Hz at 0 dB with 16 users, compared with 1.00 b/s/Hz for AWGN.`,
                   },
                   {
-                    text: 'The same users without fading',
-                    reply: r`That is an upper limit only when the transmitters do not know the channel.`,
+                    text: 'Non-fading AWGN channel',
+                    reply: r`AWGN is an upper bound only without CSIT. With CSIT, independent fading peaks exceed the constant gain of 1.`,
                   },
                 ]}
               />
@@ -63,28 +63,28 @@ export function ManyUsersPage() {
         },
         {
           id: 'on-off',
-          title: 'A channel simple enough for paper',
+          title: 'The ON/OFF channel model',
           body: (
             <>
-              <P>{r`Each user is ON with probability $p$ and gain 1, or OFF with gain 0. Serve anyone who is ON. The cell is idle only when everybody is OFF, so it works a share $1-(1-p)^K$ of the time, with the saved power added to those moments.`}</P>
+              <P>{r`For a closed-form example, assume each user is independently ON ($|h|^2=1$) with probability $p$ and OFF ($|h|^2=0$) otherwise. Scheduling any ON user keeps the cell active whenever at least one user is ON, a fraction $a=1-(1-p)^K$ of the time, concentrating the average power budget into active slots:`}</P>
               <Result
-                name="ON/OFF users, best user served"
+                name="ON/OFF opportunistic capacity"
                 tex={r`C_{\text{sum}}=a\log_2\!\left(1+\frac{KP}{a\,N_0}\right),\qquad a=1-(1-p)^K`}
-                when={r`FDMA gives the same expression with $a=p$, whatever $K$ is.`}
+                when={r`FDMA yields the same expression with $a=p$, independent of $K$ at fixed total power $KP$.`}
               />
               <OnOffFigure />
               <Derivation
-                title="Where the power boost comes from"
+                title="Active-slot power scaling"
                 steps={[
                   {
-                    say: r`All users are alike, so each is served a share $a/K$ of the time.`,
+                    say: r`By symmetry, each of the $K$ users transmits a fraction $a/K$ of the time.`,
                   },
                   {
-                    say: r`To spend $P$ on average, it transmits with $P'$ when served.`,
+                    say: r`To maintain average power $P$, a scheduled user transmits at peak power $P'$:`,
                     tex: r`\frac aK P'=P\;\Rightarrow\;P'=\frac{KP}{a}`,
                   },
                   {
-                    say: r`The cell sends at $\log_2(1+P'/N_0)$ during a share $a$ of the time.`,
+                    say: r`The cell carries $\log_2(1+P'/N_0)$ during fraction $a$ of the slots.`,
                   },
                 ]}
               />
@@ -93,19 +93,19 @@ export function ManyUsersPage() {
         },
         {
           id: 'fairness',
-          title: 'Keep it fair',
+          title: 'Proportional fair scheduling',
           body: (
             <>
-              <P>{r`If one user is stronger on average, picking the highest rate starves the others. **Proportional fair** scheduling compares each user with itself:`}</P>
+              <P>{r`When users have unequal average SNRs, always picking the highest instantaneous rate starves cell-edge users. **Proportional fair** scheduling normalizes each user's current rate $R_k[n]$ by its moving average throughput $T_k[n]$:`}</P>
               <Eq>{r`k^*[n]=\arg\max_k\frac{R_k[n]}{T_k[n]}`}</Eq>
-              <P>{r`Here $R_k[n]$ is the rate user $k$ could get now and $T_k[n]$ is its recent average. Each user is served near its own peaks. The averaging window sets how long a user may wait for one.`}</P>
+              <P>{r`Each user is served when its channel is strong relative to its own average. The averaging window controls how long a user waits for a favorable peak.`}</P>
               <SchedulerFigure />
-              <P>{r`Three conditions make the gain real:`}</P>
+              <P>{r`Multiuser diversity requires three conditions in practice:`}</P>
               <List
                 items={[
-                  'The channels change within the delay that users accept.',
-                  'The transmitter gets the channel state before it is out of date.',
-                  'There are enough users with independent fades.',
+                  "Channels vary fast enough within users' delay budgets to hit peaks.",
+                  'Channel-state feedback arrives before the channel changes.',
+                  'Enough users fade independently.',
                 ]}
               />
             </>
@@ -113,10 +113,10 @@ export function ManyUsersPage() {
         },
         {
           id: 'end',
-          title: 'One formula behind all of them',
+          title: 'Summary',
           body: (
             <>
-              <P>{r`Every rate since [lesson 5](/gaussian) is $\log_2(1+\SNR)$ applied to something: a codeword, a subcarrier, an antenna stream, a fading state, a user. The skill is to see which parallel channels you have, who knows their quality, and where the power goes. The [problems](/problems) practise exactly that.`}</P>
+              <P>{r`Every capacity formula from [lesson 5](/gaussian) onward applies $\log_2(1+\SNR)$ to a set of parallel channels: frequency subcarriers, MIMO singular modes, fading states, or scheduled users. Analyzing any wireless link comes down to identifying the parallel channels, what each end knows about them, and how power is allocated across them. Practice applying these tools in the [problem set](/problems).`}</P>
             </>
           ),
         },

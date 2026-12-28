@@ -61,13 +61,13 @@ export function UplinkFigure() {
   const max = Math.max(r.r1Max, r.r2Max) * 1.12
   const knobLabel =
     scheme === 'share'
-      ? 'Time decoding user 2 first'
+      ? 'Time on corner A'
       : scheme === 'split'
-        ? 'Share of user 1 power decoded last'
-        : 'Share of the band for user 1'
+        ? 'Layer-2 power ($1-\\theta$)'
+        : 'User 1 bandwidth $a$'
   return (
     <Figure
-      title="Rates two users can reach at one base station"
+      title="Two-user uplink capacity region"
       readouts={
         <>
           <Readout
@@ -82,17 +82,13 @@ export function UplinkFigure() {
             unit="b/s/Hz"
             tone="peer"
           />
-          <Readout label="Sum" value={fix(total, 2)} unit="b/s/Hz" />
+          <Readout label="Sum rate" value={fix(total, 2)} unit="b/s/Hz" />
           <Readout
-            label="Largest equal rate"
+            label="Symmetric rate"
             value={fix(r.symmetric, 2)}
-            unit="b/s/Hz each"
+            unit="b/s/Hz"
           />
-          <Readout
-            label="Sum reaches"
-            value={pct(total / r.sum, 1)}
-            unit="of the limit"
-          />
+          <Readout label="Sum efficiency" value={pct(total / r.sum, 1)} />
         </>
       }
       controls={
@@ -102,16 +98,16 @@ export function UplinkFigure() {
             value={scheme}
             onChange={setScheme}
             options={[
-              { id: 'first1', name: 'SIC, user 1 first' },
-              { id: 'first2', name: 'SIC, user 2 first' },
+              { id: 'first1', name: 'SIC (user 1 first)' },
+              { id: 'first2', name: 'SIC (user 2 first)' },
               { id: 'share', name: 'Time sharing' },
               { id: 'split', name: 'Rate splitting' },
               { id: 'fdma', name: 'FDMA' },
-              { id: 'noise', name: 'Other user as noise' },
+              { id: 'noise', name: 'Treat as noise' },
             ]}
           />
           <Slider
-            label="Received SNR of user 1"
+            label="User 1 SNR"
             value={p1}
             min={-10}
             max={30}
@@ -120,7 +116,7 @@ export function UplinkFigure() {
             onChange={setP1}
           />
           <Slider
-            label="Received SNR of user 2"
+            label="User 2 SNR"
             value={p2}
             min={-10}
             max={30}
@@ -194,19 +190,19 @@ export function SicOrderFigure() {
   const max = Math.max(...alone)
   return (
     <Figure
-      title="Three users, decoded one after another"
+      title="Three-user SIC decoding order"
       readouts={
         <>
           <Readout label="Sum rate" value={fix(sum(rates), 3)} unit="b/s/Hz" />
           <Readout
-            label="Weakest user keeps"
+            label="Weakest user"
             value={pct(rateOf(2) / (alone[2] ?? 1), 1)}
-            unit="of its solo rate"
+            unit="of solo"
           />
           <Readout
-            label="Strongest user keeps"
+            label="Strongest user"
             value={pct(rateOf(0) / (alone[0] ?? 1), 1)}
-            unit="of its solo rate"
+            unit="of solo"
           />
         </>
       }
@@ -217,12 +213,12 @@ export function SicOrderFigure() {
             value={order}
             onChange={setOrder}
             options={[
-              { id: 'strong', name: 'The strongest' },
-              { id: 'weak', name: 'The weakest' },
+              { id: 'strong', name: 'Strongest first' },
+              { id: 'weak', name: 'Weakest first' },
             ]}
           />
           <Slider
-            label="Step between users"
+            label="SNR step between users"
             value={gap}
             min={0}
             max={12}
@@ -244,7 +240,7 @@ export function SicOrderFigure() {
               value: (alone[i] ?? 0) - rateOf(i),
               tone: 'loss' as const,
               faint: true,
-              name: 'given up to interference',
+              name: 'interference loss',
             },
           ],
           value: fix(rateOf(i), 2),
@@ -252,11 +248,10 @@ export function SicOrderFigure() {
       />
       <p className="mt-3 flex flex-wrap gap-x-5 text-[0.9rem]">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-rate" /> rate, b/s/Hz
+          <span className="size-3 rounded-sm bg-rate" /> rate (b/s/Hz)
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-loss/40" /> given up to
-          interference
+          <span className="size-3 rounded-sm bg-loss/40" /> interference loss
         </span>
       </p>
     </Figure>
@@ -269,23 +264,23 @@ export function CdmaFigure() {
   const snr = fromDb(snrDb)
   return (
     <Figure
-      title="Sum rate of $K$ equal users"
+      title="Uplink sum rate with $K$ equal users"
       readouts={
         <>
           <Readout
-            label="Interference cancelled"
+            label="SIC"
             value={fix(sicSum(snr, k), 2)}
             unit="b/s/Hz"
             tone="rate"
           />
           <Readout
-            label="Interference as noise"
+            label="Treat as noise"
             value={fix(cdmaSum(snr, k), 2)}
             unit="b/s/Hz"
             tone="loss"
           />
           <Readout
-            label="Limit for many users, $\log_2 e$"
+            label="Large-$K$ limit ($\log_2 e$)"
             value="1.44"
             unit="b/s/Hz"
           />
@@ -303,7 +298,7 @@ export function CdmaFigure() {
             onChange={setK}
           />
           <Slider
-            label="Received SNR of each user"
+            label="Per-user SNR"
             value={snrDb}
             min={-15}
             max={15}
@@ -332,12 +327,12 @@ export function CdmaFigure() {
         readX={(v) => `K = ${Math.round(v)}`}
         series={[
           {
-            name: 'Successive cancellation',
+            name: 'SIC',
             tone: 'rate',
             points: curve((n) => sicSum(snr, n), 1, 40, 40),
           },
           {
-            name: 'Others treated as noise (CDMA)',
+            name: 'Treat as noise (CDMA)',
             tone: 'loss',
             points: curve((n) => cdmaSum(snr, n), 1, 40, 40),
           },
@@ -367,7 +362,7 @@ export function DownlinkFigure() {
   })
   return (
     <Figure
-      title="Rates one base station can give to two users"
+      title="Two-user downlink capacity region"
       readouts={
         <>
           <Readout
@@ -383,12 +378,12 @@ export function DownlinkFigure() {
             tone="peer"
           />
           <Readout
-            label="Weak user keeps"
+            label="Weak user"
             value={pct(p.r2 / awgn(weak))}
-            unit="of its solo rate"
+            unit="of solo"
           />
           <Readout
-            label="Strong user with best FDMA"
+            label="Strong user (best FDMA)"
             value={fix(f.r1, 2)}
             unit="b/s/Hz"
           />
@@ -397,7 +392,7 @@ export function DownlinkFigure() {
       controls={
         <>
           <Slider
-            label="Power share of the strong user $\alpha$"
+            label="Strong-user power $\alpha$"
             value={alpha}
             min={0}
             max={1}
@@ -406,7 +401,7 @@ export function DownlinkFigure() {
             onChange={setAlpha}
           />
           <Slider
-            label="SNR of user 1"
+            label="User 1 SNR"
             value={g1Db}
             min={-5}
             max={40}
@@ -415,7 +410,7 @@ export function DownlinkFigure() {
             onChange={setG1}
           />
           <Slider
-            label="SNR of user 2"
+            label="User 2 SNR"
             value={g2Db}
             min={-5}
             max={40}
@@ -425,7 +420,7 @@ export function DownlinkFigure() {
           />
         </>
       }
-      note="The strong user is whichever of the two has the higher SNR. Both SNRs assume all the base station power."
+      note="SNRs assume full base-station power; the higher-SNR user is labeled strong."
     >
       <Chart
         title="Downlink rate regions"
@@ -542,21 +537,21 @@ export function CloudFigure() {
   const far = (snr: number) => awgn(((1 - alpha) * snr) / (1 + alpha * snr))
   return (
     <Figure
-      title="Two QPSK streams added on one carrier"
+      title="Superposed QPSK constellations"
       readouts={
         <>
           <Readout
-            label="Weak user's stream, limit"
+            label="Weak at edge"
             value={fix(far(fromDb(farDb)), 2)}
             unit="b/s/Hz"
           />
           <Readout
-            label="Same stream at the strong user"
+            label="Weak at near user"
             value={fix(far(fromDb(nearDb)), 2)}
             unit="b/s/Hz"
           />
           <Readout
-            label="Strong user's stream, limit"
+            label="Strong after SIC"
             value={fix(awgn(alpha * fromDb(nearDb)), 2)}
             unit="b/s/Hz"
           />
@@ -565,7 +560,7 @@ export function CloudFigure() {
       controls={
         <>
           <Slider
-            label="Power share of the strong user $\alpha$"
+            label="Strong-user power $\alpha$"
             value={alpha}
             min={0}
             max={0.4}
@@ -574,7 +569,7 @@ export function CloudFigure() {
             onChange={setAlpha}
           />
           <Slider
-            label="SNR of the strong user"
+            label="Strong-user SNR"
             value={nearDb}
             min={10}
             max={35}
@@ -586,7 +581,7 @@ export function CloudFigure() {
             }}
           />
           <Slider
-            label="SNR of the weak user"
+            label="Weak-user SNR"
             value={farDb}
             min={0}
             max={20}
@@ -599,7 +594,7 @@ export function CloudFigure() {
           />
         </>
       }
-      note="The quadrant carries the weak user's two bits. The position inside the quadrant, shown by colour, carries the strong user's two bits. Limits are capacities with Gaussian codes, so they can exceed the 2 bits of QPSK."
+      note="Quadrant carries the weak user's bits; color marks the strong user's sub-point. Readouts show Gaussian-code limits, which can exceed 2 bits."
     >
       <div ref={ref}>
         <svg
@@ -648,17 +643,17 @@ export function SumCapacityFigure() {
   const top = Math.max(...data.best.map((p) => p[1])) * 1.12
   return (
     <Figure
-      title="Total uplink rate when every user fades on its own"
+      title="Multiuser uplink sum capacity"
       readouts={
         <>
           <Readout
-            label="Best user transmits"
+            label="Best user (CSIT)"
             value={fix(best, 2)}
             unit="b/s/Hz"
             tone="power"
           />
           <Readout
-            label="Everyone transmits"
+            label="All users (no CSIT)"
             value={fix(all, 2)}
             unit="b/s/Hz"
             tone="rate"
@@ -669,7 +664,7 @@ export function SumCapacityFigure() {
             unit="b/s/Hz"
             tone="loss"
           />
-          <Readout label="No fading" value={fix(awgn(snr), 2)} unit="b/s/Hz" />
+          <Readout label="AWGN" value={fix(awgn(snr), 2)} unit="b/s/Hz" />
         </>
       }
       controls={
@@ -684,7 +679,7 @@ export function SumCapacityFigure() {
             onChange={setLogK}
           />
           <Slider
-            label="Total mean SNR, $KP/N_0$"
+            label="Total mean SNR ($KP/N_0$)"
             value={snrDb}
             min={-10}
             max={20}
@@ -709,23 +704,23 @@ export function SumCapacityFigure() {
         readX={(v) => `K = ${Math.round(2 ** v)}`}
         series={[
           {
-            name: 'Best user transmits, full channel knowledge',
+            name: 'Best user (CSIT)',
             tone: 'power',
             points: data.best.map(([x, y]): Point => [Math.log2(x), y]),
           },
           {
-            name: 'No fading',
+            name: 'AWGN',
             tone: 'ink',
             dash: true,
             points: USER_COUNTS.map((n): Point => [Math.log2(n), awgn(snr)]),
           },
           {
-            name: 'Everyone transmits, receiver knowledge only',
+            name: 'All users (no CSIT)',
             tone: 'rate',
             points: data.all.map(([x, y]): Point => [Math.log2(x), y]),
           },
           {
-            name: 'FDMA, receiver knowledge only',
+            name: 'FDMA',
             tone: 'loss',
             dash: true,
             points: [
@@ -744,21 +739,21 @@ export function BestUserFigure() {
   const [k, setK] = useState(8)
   return (
     <Figure
-      title="Channel energy of the best of $K$ users"
+      title="Best of $K$ Rayleigh users"
       readouts={
         <>
           <Readout
-            label="Mean of the best"
+            label="$\E[\beta_{\max}]$"
             value={fix(harmonic(k), 2)}
             tone="rate"
           />
           <Readout
-            label="Power gain"
+            label="Mean gain"
             value={fix(toDb(harmonic(k)), 1)}
             unit="dB"
           />
           <Readout
-            label="All users below 0.5"
+            label="$\Pr(\beta_{\max} < 0.5)$"
             value={pct((1 - Math.exp(-0.5)) ** k, 2)}
             tone="loss"
           />
@@ -810,17 +805,12 @@ export function OnOffFigure() {
   const r = onOff(fromDb(snrDb), k, on)
   return (
     <Figure
-      title="Users whose channel is either ON or OFF"
+      title="ON/OFF multiuser scheduling"
       readouts={
         <>
+          <Readout label="Active time" value={pct(r.active, 1)} tone="rate" />
           <Readout
-            label="Someone is ON"
-            value={pct(r.active, 1)}
-            unit="of the time"
-            tone="rate"
-          />
-          <Readout
-            label="Serve whoever is ON"
+            label="Opportunistic"
             value={fix(r.best, 3)}
             unit="b/s/Hz"
             tone="power"
@@ -836,12 +826,12 @@ export function OnOffFigure() {
       controls={
         <>
           <Slider
-            label="Each user is ON"
+            label="ON probability $p$"
             value={on}
             min={0.05}
             max={0.95}
             step={0.05}
-            format={(v) => `${pct(v)} of the time`}
+            format={(v) => pct(v)}
             onChange={setOn}
           />
           <Slider
@@ -854,7 +844,7 @@ export function OnOffFigure() {
             onChange={setK}
           />
           <Slider
-            label="Total mean transmit SNR"
+            label="Total mean SNR"
             value={snrDb}
             min={-10}
             max={20}
@@ -885,7 +875,7 @@ export function OnOffFigure() {
         readY={(v) => pct(v, 1)}
         series={[
           {
-            name: 'Serve whoever is ON, $1-(1-p)^K$',
+            name: 'Opportunistic, $1-(1-p)^K$',
             tone: 'power',
             points: curve((n) => 1 - (1 - on) ** n, 1, 40, 40),
           },
@@ -903,8 +893,8 @@ export function OnOffFigure() {
 }
 
 const POLICIES: ReadonlyArray<{ id: Scheduler; name: string }> = [
-  { id: 'round-robin', name: 'Take turns' },
-  { id: 'max-rate', name: 'Highest rate now' },
+  { id: 'round-robin', name: 'Round-robin' },
+  { id: 'max-rate', name: 'Max rate' },
   { id: 'proportional', name: 'Proportional fair' },
 ]
 
@@ -924,7 +914,7 @@ export function SchedulerFigure() {
   const top = Math.max(1, ...run.rates) * 1.05
   return (
     <Figure
-      title="Who gets the next slot"
+      title="Two-user fading scheduler"
       readouts={
         <>
           <Readout
@@ -933,12 +923,12 @@ export function SchedulerFigure() {
             unit="b/s/Hz"
           />
           <Readout
-            label="Slots for user 1"
+            label="User 1 airtime"
             value={pct(run.airtime[0] ?? 0)}
             tone="rate"
           />
           <Readout
-            label="Slots for user 2"
+            label="User 2 airtime"
             value={pct(run.airtime[1] ?? 0)}
             tone="peer"
           />
@@ -953,7 +943,7 @@ export function SchedulerFigure() {
             options={POLICIES}
           />
           <Slider
-            label="User 2 is weaker on average by"
+            label="User 2 SNR gap"
             value={gap}
             min={0}
             max={18}
@@ -967,12 +957,12 @@ export function SchedulerFigure() {
                 setSeed(seed + 1)
               }}
             >
-              New channels
+              Resample
             </Button>
           </div>
         </>
       }
-      note="Simulation of 1200 slots at constant power, one user per slot. The chart shows 240 of them and the strip marks who was served."
+      note="1200 simulated slots at constant power (240 shown); bottom strip marks the scheduled user."
     >
       <Chart
         title="SNR of two fading users over time and the user served"

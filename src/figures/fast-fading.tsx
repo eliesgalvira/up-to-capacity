@@ -38,35 +38,30 @@ export function InterleaverFigure() {
   const cell = width / (words * size)
   return (
     <Figure
-      title="One deep fade, six codewords of five symbols"
+      title="Interleaving across a fade"
       readouts={
         <>
           <Readout
-            label="Most symbols lost by one codeword"
-            value={String(Math.max(...lost))}
-            unit="of 5"
+            label="Worst loss"
+            value={`${Math.max(...lost)}/5`}
             tone="loss"
           />
-          <Readout
-            label="Codewords lost if the code repairs 1 symbol"
-            value={String(dead)}
-            unit="of 6"
-          />
+          <Readout label="Failed codewords" value={`${dead}/6`} />
         </>
       }
       controls={
         <>
           <Segmented
-            label="Sending order"
+            label="Order"
             value={mode}
             onChange={setMode}
             options={[
-              { id: 'plain', name: 'Codeword by codeword' },
+              { id: 'plain', name: 'Sequential' },
               { id: 'interleaved', name: 'Interleaved' },
             ]}
           />
           <Slider
-            label="Fade starts at symbol"
+            label="Fade start symbol"
             value={start}
             min={0}
             max={words * size - burst}
@@ -76,6 +71,7 @@ export function InterleaverFigure() {
           />
         </>
       }
+      note="Assumes each 5-symbol codeword can correct up to 1 erased symbol."
     >
       <div ref={ref}>
         <svg
@@ -160,15 +156,15 @@ export function AveragingFigure() {
   const peak = Math.max(...counts) * 1.45
   return (
     <Figure
-      title="Average rate offered by a codeword that spans $L$ fades"
+      title="Averaging over $L$ fades"
       readouts={
         <>
           <Readout
-            label="Codewords lost"
+            label="Outage fraction"
             value={out === 0 ? '< 0.03%' : pct(out, 1)}
             tone="loss"
           />
-          <Readout label="Rate sent" value={fix(rate, 2)} unit="b/s/Hz" />
+          <Readout label="Target rate $R$" value={fix(rate, 2)} unit="b/s/Hz" />
           <Readout
             label="Ergodic capacity"
             value={fix(mean, 2)}
@@ -189,7 +185,7 @@ export function AveragingFigure() {
             onChange={setLogL}
           />
           <Slider
-            label="Rate as a share of ergodic capacity"
+            label="Rate ($R/C_{\text{erg}}$)"
             value={share}
             min={0.2}
             max={1.4}
@@ -208,7 +204,7 @@ export function AveragingFigure() {
           />
         </>
       }
-      note="Histogram of 4000 simulated codewords in Rayleigh fading."
+      note="4000 simulated Rayleigh codewords."
     >
       <Chart
         title="Histogram of the average rate offered to a codeword"
@@ -216,7 +212,7 @@ export function AveragingFigure() {
         y={{
           min: 0,
           max: peak,
-          label: 'Share of codewords',
+          label: 'Fraction of codewords',
           format: (v) => pct(v),
         }}
         series={[]}
@@ -254,7 +250,7 @@ export function ErgodicFigure() {
   const lossDb = toDb((k * snr) / (2 ** c - 1))
   return (
     <Figure
-      title="Ergodic capacity of Rayleigh fading"
+      title="Rayleigh ergodic capacity"
       readouts={
         <>
           <Readout
@@ -263,18 +259,14 @@ export function ErgodicFigure() {
             unit="b/s/Hz"
             tone="rate"
           />
-          <Readout label="No fading" value={fix(ref, 3)} unit="b/s/Hz" />
+          <Readout label="AWGN" value={fix(ref, 3)} unit="b/s/Hz" />
           <Readout
-            label="Rate lost"
+            label="Rate loss"
             value={fix(ref - c, 3)}
             unit="b/s/Hz"
             tone="loss"
           />
-          <Readout
-            label="Same loss in power"
-            value={fix(lossDb, 2)}
-            unit="dB"
-          />
+          <Readout label="SNR penalty" value={fix(lossDb, 2)} unit="dB" />
         </>
       }
       controls={
@@ -307,7 +299,7 @@ export function ErgodicFigure() {
         readX={(v) => `${fix(v, 1)} dB`}
         series={[
           {
-            name: k === 1 ? 'No fading' : `No fading, ${k} antennas`,
+            name: k === 1 ? 'AWGN' : `AWGN (${k} antennas)`,
             tone: 'ink',
             dash: true,
             points: curve((x) => awgn(k * fromDb(x)), -15, 30, 46),
@@ -322,9 +314,7 @@ export function ErgodicFigure() {
             : [
                 {
                   name:
-                    k === 2
-                      ? 'No fading, 1 antenna'
-                      : `No fading, ${k - 1} antennas`,
+                    k === 2 ? 'AWGN (1 antenna)' : `AWGN (${k - 1} antennas)`,
                   tone: 'soft' as const,
                   dash: true,
                   thin: true,
@@ -368,22 +358,20 @@ export function TwoStateFigure() {
   const powerTop = Math.max(...powerRows.flatMap((r) => [r.good, r.weak]))
   return (
     <Figure
-      title="A channel that is either good or poor"
+      title="Power policies on a two-state channel"
       readouts={
         <>
           <Readout
-            label="No fading, same mean gain"
+            label="AWGN (same mean gain)"
             value={fix(policies.awgn, 3)}
             unit="b/s/Hz"
           />
           <Readout
-            label="Poor state under water-filling"
-            value={
-              (policies.powers[1] ?? 0) > 0 ? 'gets power' : 'stays silent'
-            }
+            label="Poor state (water-filling)"
+            value={(policies.powers[1] ?? 0) > 0 ? 'Active' : 'Silent'}
           />
           <Readout
-            label="Gain of channel knowledge"
+            label="CSIT gain"
             value={`+${pct(policies.waterfilling / policies.noCsit - 1, 1)}`}
           />
         </>
@@ -391,7 +379,7 @@ export function TwoStateFigure() {
       controls={
         <>
           <Slider
-            label="Time in the poor state"
+            label="Poor-state probability"
             value={bad}
             min={0.05}
             max={0.9}
@@ -400,7 +388,7 @@ export function TwoStateFigure() {
             onChange={setBad}
           />
           <Slider
-            label="Gain in the poor state (good state: 1)"
+            label="Poor-state gain"
             value={d}
             min={0.01}
             max={1}
@@ -478,23 +466,23 @@ export function TimeWaterFigure() {
   const equal = ergodic(snr)
   return (
     <Figure
-      title="Rayleigh fading, relative to a channel that never fades"
+      title="Time water-filling vs. AWGN"
       readouts={
         <>
           <Readout
-            label="Water-filling in time"
+            label="Water-filling"
             value={fix(water.capacity, 3)}
             unit="b/s/Hz"
             tone="power"
           />
           <Readout
-            label="Equal power"
+            label="Constant power"
             value={fix(equal, 3)}
             unit="b/s/Hz"
             tone="rate"
           />
-          <Readout label="No fading" value={fix(awgn(snr), 3)} unit="b/s/Hz" />
-          <Readout label="Time spent silent" value={pct(water.silent)} />
+          <Readout label="AWGN" value={fix(awgn(snr), 3)} unit="b/s/Hz" />
+          <Readout label="Silent fraction" value={pct(water.silent)} />
         </>
       }
       controls={
@@ -510,30 +498,30 @@ export function TimeWaterFigure() {
       }
     >
       <Chart
-        title="Capacity with and without channel knowledge, relative to no fading"
+        title="Capacity with and without channel knowledge, relative to AWGN"
         x={{ min: -20, max: 20, label: 'Mean SNR, dB' }}
         y={{
           min: 0,
           max: 4,
-          label: 'Capacity over the no-fading capacity',
+          label: 'Ratio to AWGN capacity',
           format: (v) => `×${v}`,
         }}
         readX={(v) => `${fix(v, 1)} dB`}
         readY={(v) => `×${fix(v)}`}
         series={[
           {
-            name: 'Water-filling in time',
+            name: 'Water-filling (CSIT)',
             tone: 'power',
             points: curves.water,
           },
           {
-            name: 'Equal power',
+            name: 'Constant power',
             tone: 'rate',
             dash: true,
             points: curves.equal,
           },
         ]}
-        horizontals={[{ at: 1, label: 'no fading' }]}
+        horizontals={[{ at: 1, label: 'AWGN' }]}
         marks={[{ x: snrDb, y: water.capacity / awgn(snr), tone: 'power' }]}
       />
     </Figure>
@@ -573,7 +561,7 @@ export function OfdmFigure() {
   const w = width / n
   return (
     <Figure
-      title="Water-filling over 48 subcarriers"
+      title="OFDM water-filling (48 subcarriers)"
       readouts={
         <>
           <Readout
@@ -587,10 +575,7 @@ export function OfdmFigure() {
             value={fix(uniform / n, 3)}
             unit="b/s/Hz"
           />
-          <Readout
-            label="Subcarriers in use"
-            value={`${water.active} of ${n}`}
-          />
+          <Readout label="Active subcarriers" value={`${water.active}/${n}`} />
         </>
       }
       controls={
@@ -605,7 +590,7 @@ export function OfdmFigure() {
             onChange={setSnrDb}
           />
           <Slider
-            label="Delay spread times bandwidth"
+            label="$T_d B$"
             value={spread}
             min={0}
             max={8}

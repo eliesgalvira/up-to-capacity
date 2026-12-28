@@ -75,12 +75,12 @@ export function ProblemsPage() {
     <div className="mx-auto max-w-[56rem] px-4 pt-10 sm:px-6">
       <h1 className="text-[2rem] leading-tight sm:text-[2.5rem]">Problems</h1>
       <p className="mt-4 max-w-[42rem] text-[1.15rem]">
-        {PROBLEMS.length} problems with several parts each. Every one has hints,
-        a worked solution and a button that changes the numbers.
+        {PROBLEMS.length} multi-part problems with hints, worked solutions, and
+        randomized parameters.
       </p>
       <section className="mt-8 rounded-lg border border-line-strong bg-sheet px-4 py-4 sm:px-5">
         <h2 className="text-[1.2rem]">Practice exam</h2>
-        <p className="mt-1">Four problems drawn at random with new numbers.</p>
+        <p className="mt-1">Four random problems with fresh numbers.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             strong={scope === 'part1'}

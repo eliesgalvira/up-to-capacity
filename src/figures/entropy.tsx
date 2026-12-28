@@ -11,6 +11,7 @@ import {
 import { useWidth } from '@/lib/use-width.ts'
 import { fix } from '@/lib/format.ts'
 import { SvgText } from '@/components/SvgText.tsx'
+import { T } from '@/components/Tex.tsx'
 
 const NAMES = ['A', 'B', 'C', 'D'] as const
 
@@ -20,26 +21,22 @@ export function SymbolWeightsFigure() {
   const h = entropy(p)
   return (
     <Figure
-      title="A source with four symbols"
+      title="Four-symbol source"
       readouts={
         <>
           <Readout label="Entropy $H(X)$" value={fix(h, 3)} unit="bits" />
+          <Readout label="Maximum ($\log_2 4$)" value="2.000" unit="bits" />
           <Readout
-            label="Largest possible, $\log_2 4$"
-            value="2.000"
-            unit="bits"
-          />
-          <Readout
-            label="Fixed-length waste"
+            label="Redundancy ($2 - H$)"
             value={fix(2 - h, 3)}
-            unit="bits per symbol"
+            unit="bits"
           />
         </>
       }
       controls={NAMES.map((name, i) => (
         <Slider
           key={name}
-          label={`Weight of ${name}`}
+          label={`Weight ${name}`}
           value={weights[i] ?? 0}
           min={0}
           max={16}
@@ -69,7 +66,7 @@ export function SymbolWeightsFigure() {
         </div>
         <div>
           <p className="mb-2 text-[0.92rem] text-soft">
-            Bits learned when it appears
+            <T>{'Information $-\\log_2 p_i$ (bits)'}</T>
           </p>
           <Bars
             labelWidth="1.2rem"
@@ -121,7 +118,7 @@ function EntropyBlocks({
     },
     {
       y: 202,
-      name: '$H(X|Y)$, then $I(X;Y)$, then $H(Y|X)$',
+      name: '$H(X|Y)$, $I(X;Y)$, $H(Y|X)$',
       parts: [
         { from: 0, size: hx - mi, tone: 'var(--rate)' },
         { from: hx - mi, size: mi, tone: 'var(--power)' },
@@ -190,7 +187,7 @@ export function JointEntropyFigure() {
   const e = jointEntropies(joint)
   return (
     <Figure
-      title="Two binary variables share information"
+      title="Joint entropy and mutual information"
       readouts={
         <>
           <Readout
@@ -207,7 +204,7 @@ export function JointEntropyFigure() {
           />
           <Readout label="$H(X,Y)$" value={fix(e.hxy, 3)} unit="bits" />
           <Readout
-            label="Shared, $I(X;Y)$"
+            label="$I(X;Y)$"
             value={fix(e.mi, 3)}
             unit="bits"
             tone="power"
@@ -258,17 +255,16 @@ export function MaxEntropyFigure() {
   const { beta, p } = maxEntropyWithMean(SCORES, mu)
   return (
     <Figure
-      title="The least committed distribution with a given mean"
+      title="Maximum-entropy distribution"
       readouts={
         <>
-          <Readout label="Exponent $\beta$" value={fix(beta, 3)} />
+          <Readout label="Multiplier $\beta$" value={fix(beta, 3)} />
           <Readout label="Entropy" value={fix(entropy(p), 3)} unit="bits" />
-          <Readout label="Mean value" value={fix(mu, 2)} />
         </>
       }
       controls={
         <Slider
-          label="Required mean $\mu$"
+          label="Target mean $\mu$"
           value={mu}
           min={0.1}
           max={2.9}

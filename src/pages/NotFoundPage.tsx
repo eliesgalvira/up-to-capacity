@@ -8,7 +8,7 @@ export function NotFoundPage() {
       <h1 className="text-[2rem]">Page not found</h1>
       <p className="mt-3">
         <Link to="/" className="prose-link">
-          See all lessons
+          Back to lessons
         </Link>
       </p>
     </div>

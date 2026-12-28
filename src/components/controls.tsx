@@ -62,7 +62,9 @@ export function Segmented<A extends string>({
   const name = useId()
   return (
     <fieldset className="min-w-0 sm:col-span-2">
-      <legend className="mb-1.5 text-[0.95rem]">{label}</legend>
+      <legend className="mb-1.5 text-[0.95rem]">
+        <T>{label}</T>
+      </legend>
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => (
           <label

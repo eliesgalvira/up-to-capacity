@@ -66,13 +66,14 @@ function NumberAnswer({
         <p aria-live="polite" className="text-[0.98rem]">
           {verdict === null ? null : verdict === 'right' ? (
             <span className="font-semibold text-power-ink">
-              Right, {fix(value, digits)} {unit}
+              Correct ({fix(value, digits)}
+              {unit === '' ? '' : ` ${unit}`})
             </span>
           ) : verdict === 'wrong' ? (
-            <span className="font-semibold text-loss-ink">Not this value</span>
+            <span className="font-semibold text-loss-ink">Incorrect</span>
           ) : (
             <span className="text-loss-ink">
-              Type a number such as 0.75, 3/4 or 75%
+              Enter a number (e.g. 0.75, 3/4, or 75%)
             </span>
           )}
         </p>
@@ -118,7 +119,7 @@ function ChoiceAnswer({
         {reply === undefined ? null : (
           <>
             <strong className="font-semibold">
-              {reply.right === true ? 'Right. ' : 'No. '}
+              {reply.right === true ? 'Correct. ' : 'No. '}
             </strong>
             <T>{reply.reply}</T>
           </>

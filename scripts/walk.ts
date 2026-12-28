@@ -243,7 +243,9 @@ await Promise.all(
             (box?.x ?? 0) + share * (box?.width ?? 0),
             (box?.y ?? 0) + 40,
           )
-          const reading = page.locator('main .pointer-events-none.absolute')
+          const reading = page.locator(
+            'main figure .pointer-events-none.absolute',
+          )
           const tip =
             (await reading.count()) === 0 ? null : await reading.boundingBox()
           readings += tip === null ? 0 : 1
@@ -314,8 +316,8 @@ await Promise.all(
         at += 1
         const right = answer.value.toFixed(answer.digits)
         for (const [text, verdict] of [
-          [String(answer.value * 1.5 + 1), 'Not this value'],
-          [right, 'Right'],
+          [String(answer.value * 1.5 + 1), 'Incorrect'],
+          [right, 'Correct'],
         ] as const) {
           await form.locator('input').fill(text)
           await form.locator('button').click()

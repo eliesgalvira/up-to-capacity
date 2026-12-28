@@ -4,6 +4,7 @@ import { Button, Segmented, Slider } from '@/components/controls.tsx'
 import { Figure, Readout } from '@/components/Figure.tsx'
 import { curve, type Point } from '@/components/scale.ts'
 import { SvgText } from '@/components/SvgText.tsx'
+import { T } from '@/components/Tex.tsx'
 import {
   bestGoodput,
   fadingTrace,
@@ -41,18 +42,18 @@ export function MultipathFigure() {
   const flat = band < bc
   return (
     <Figure
-      title="Four echoes of one signal"
+      title="Multipath frequency response"
       readouts={
         <>
           <Readout
-            label="Coherence bandwidth, $1/T_d$"
+            label="Coherence bandwidth ($1/T_d$)"
             value={bc >= 1 ? fix(bc, 2) : fix(bc * 1000, 0)}
             unit={bc >= 1 ? 'MHz' : 'kHz'}
           />
           <Readout label="Signal bandwidth" value={fix(band, 1)} unit="MHz" />
           <Readout
-            label="This signal sees"
-            value={flat ? 'flat fading' : 'selective fading'}
+            label="Regime"
+            value={flat ? 'Flat fading' : 'Selective fading'}
             tone={flat ? 'rate' : 'loss'}
           />
         </>
@@ -105,7 +106,7 @@ export function MultipathFigure() {
       />
       <p className="mt-2 flex items-center gap-2 text-[0.9rem]">
         <span className="size-3 rounded-sm bg-tint outline outline-line-strong" />{' '}
-        band used by the signal
+        signal band
       </p>
     </Figure>
   )
@@ -129,22 +130,22 @@ export function TraceFigure() {
   const below = trace.filter((e) => e * snr < 1).length / trace.length
   return (
     <Figure
-      title="Received SNR while the phone moves"
+      title="Time-varying Rayleigh fading"
       readouts={
         <>
-          <Readout label="Doppler shift" value={fix(doppler, 0)} unit="Hz" />
+          <Readout label="Doppler $f_D$" value={fix(doppler, 0)} unit="Hz" />
           <Readout
-            label="Coherence time, $1/f_D$"
+            label="Coherence time ($1/f_D$)"
             value={fix(1000 / doppler, 1)}
             unit="ms"
           />
           <Readout
-            label="Below 0 dB in this window"
+            label="In deep fade (< 0 dB)"
             value={pct(below, 1)}
             tone="loss"
           />
           <Readout
-            label="Long-run share, $1-e^{-1/\gamma}$"
+            label="Theory ($1-e^{-1/\gamma}$)"
             value={pct(1 - Math.exp(-1 / snr), 1)}
           />
         </>
@@ -184,7 +185,7 @@ export function TraceFigure() {
                 setSeed(seed + 1)
               }}
             >
-              Take another route
+              New trace
             </Button>
           </div>
         </>
@@ -252,25 +253,23 @@ export function RegimeFigure() {
   const flat = inBand < 1
   return (
     <Figure
-      title="Where a codeword sits among the fading blocks"
+      title="Codeword vs. coherence tiles"
       readouts={
         <>
           <Readout
             label="Coherence time"
             value={fix(tc, 1)}
-            unit="ms at 2 GHz"
+            unit="ms (2 GHz)"
           />
           <Readout label="Coherence bandwidth" value={fix(bc, 2)} unit="MHz" />
           <Readout
             label="Regime"
-            value={`${slow ? 'slow' : 'fast'}, ${flat ? 'flat' : 'selective'}`}
+            value={`${slow ? 'Slow' : 'Fast'}, ${flat ? 'flat' : 'selective'}`}
           />
           <Readout
-            label="Independent fades per codeword"
+            label="Fades per codeword"
             value={
-              slow && flat
-                ? '1'
-                : `about ${Math.ceil(inTime) * Math.ceil(inBand)}`
+              slow && flat ? '1' : `~${Math.ceil(inTime) * Math.ceil(inBand)}`
             }
           />
         </>
@@ -361,9 +360,11 @@ export function RegimeFigure() {
           <span className="size-3 border-2 border-ink" /> codeword
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 bg-loss opacity-65" /> block in a deep fade
+          <span className="size-3 bg-loss opacity-65" /> deep-fade tile
         </span>
-        <span>Each tile is one coherence time by one coherence bandwidth.</span>
+        <span>
+          <T>{'Each tile is $T_c \\times B_c$.'}</T>
+        </span>
       </p>
     </Figure>
   )
@@ -378,7 +379,7 @@ export function OutageCapacityFigure() {
   const best = bestGoodput(snr)
   return (
     <Figure
-      title="Rate that survives slow Rayleigh fading"
+      title="Slow Rayleigh outage capacity"
       readouts={
         <>
           <Readout
@@ -388,14 +389,15 @@ export function OutageCapacityFigure() {
             tone="rate"
           />
           <Readout
-            label="Same SNR without fading"
+            label="AWGN capacity"
             value={fix(awgn(snr), 3)}
             unit="b/s/Hz"
           />
-          <Readout label="Share kept" value={pct(c / awgn(snr), 1)} />
+          <Readout label="Fraction of AWGN" value={pct(c / awgn(snr), 1)} />
           <Readout
-            label="Best with retransmission"
-            value={`${fix(best.goodput)} at ${pct(outage(best.rate, snr))} loss`}
+            label="Best ARQ throughput"
+            value={fix(best.goodput)}
+            unit={`b/s/Hz (${pct(outage(best.rate, snr))} loss)`}
           />
         </>
       }
@@ -411,7 +413,7 @@ export function OutageCapacityFigure() {
             onChange={setSnrDb}
           />
           <Slider
-            label="Outage you accept $\varepsilon$"
+            label="Target outage $\varepsilon$"
             value={epsExp}
             min={-4}
             max={-0.5}
@@ -428,7 +430,7 @@ export function OutageCapacityFigure() {
         y={{
           min: 0,
           max: 1,
-          label: 'Share of the capacity without fading',
+          label: 'Fraction of AWGN capacity',
           format: (v) => pct(v),
         }}
         readX={(v) => `${fix(v, 0)} dB`}
@@ -463,27 +465,27 @@ export function BranchDensityFigure() {
   const area = curve((x) => pdf(x, k), 0, WEAK, 40)
   return (
     <Figure
-      title="Energy after combining $K$ Rayleigh branches"
+      title="Combined energy of $K$ Rayleigh branches"
       readouts={
         <>
           <Readout
-            label={`Chance of energy below ${WEAK}`}
+            label={`$\\Pr(\\beta < ${WEAK})$`}
             value={prob(cdf(WEAK, k))}
             tone="loss"
           />
           <Readout label="Mean energy" value={fix(mean, 2)} tone="rate" />
-          <Readout label="Mean gain" value={fix(toDb(mean), 1)} unit="dB" />
+          <Readout label="Array gain" value={fix(toDb(mean), 1)} unit="dB" />
         </>
       }
       controls={
         <>
           <Segmented
-            label="Receiver"
+            label="Combiner"
             value={mode}
             onChange={setMode}
             options={[
-              { id: 'mrc', name: 'Combine all (MRC)' },
-              { id: 'selection', name: 'Pick the best' },
+              { id: 'mrc', name: 'MRC' },
+              { id: 'selection', name: 'Selection combining' },
             ]}
           />
           <Slider
@@ -544,21 +546,13 @@ export function DiversityFigure() {
     curve((x) => f(fromDb(x)), -5, 35, 121)
   return (
     <Figure
-      title="Outage against SNR with $K$ antennas on one side"
+      title="Outage probability with $K$ antennas"
       readouts={
         <>
-          <Readout label="One antenna" value={prob(siso)} tone="ink" />
-          <Readout label="Receive, MRC" value={prob(mrc)} tone="rate" />
-          <Readout
-            label="Receive, pick the best"
-            value={prob(sel)}
-            tone="peer"
-          />
-          <Readout
-            label="Transmit, no channel knowledge"
-            value={prob(tx)}
-            tone="power"
-          />
+          <Readout label="1 antenna" value={prob(siso)} tone="ink" />
+          <Readout label="Receive MRC" value={prob(mrc)} tone="rate" />
+          <Readout label="Selection" value={prob(sel)} tone="peer" />
+          <Readout label="Transmit (no CSIT)" value={prob(tx)} tone="power" />
         </>
       }
       controls={
@@ -594,8 +588,8 @@ export function DiversityFigure() {
       }
       note={
         k === 2
-          ? 'The transmit curve is the Alamouti code, which has rate 1 with two antennas.'
-          : 'The transmit curve assumes an orthogonal code of rate 1. With complex symbols that exists only for two antennas, so for more antennas read it as a bound.'
+          ? 'Transmit curve is the rate-1 Alamouti code.'
+          : 'Transmit curve assumes a rate-1 orthogonal code (exists for complex symbols only at $K=2$; bound for $K>2$).'
       }
     >
       <Chart
@@ -607,23 +601,23 @@ export function DiversityFigure() {
         readY={prob}
         series={[
           {
-            name: 'One antenna',
+            name: '1 antenna',
             tone: 'ink',
             points: line((s) => gammaCdf(need(s), 1)),
           },
           {
-            name: 'Receive, MRC',
+            name: 'Receive MRC',
             tone: 'rate',
             points: line((s) => gammaCdf(need(s), k)),
           },
           {
-            name: 'Receive, pick the best',
+            name: 'Selection combining',
             tone: 'peer',
             dash: true,
             points: line((s) => selectionCdf(need(s), k)),
           },
           {
-            name: 'Transmit, no channel knowledge',
+            name: 'Transmit diversity (no CSIT)',
             tone: 'power',
             dash: true,
             points: line((s) => gammaCdf(k * need(s), k)),
@@ -644,23 +638,23 @@ export function InversionFigure() {
   const ref = awgn(k * snr)
   return (
     <Figure
-      title="Constant received power through channel inversion"
+      title="Channel inversion vs. constant power"
       readouts={
         <>
           <Readout
-            label="Inversion, zero outage"
+            label="Inversion (0% outage)"
             value={fix(inv, 2)}
             unit="b/s/Hz"
             tone="power"
           />
           <Readout
-            label="Constant power, 1% outage"
+            label="Constant power (1% outage)"
             value={fix(eps, 2)}
             unit="b/s/Hz"
             tone="rate"
           />
           <Readout
-            label="No fading, $K$ antennas"
+            label="AWGN ($K$ antennas)"
             value={fix(ref, 2)}
             unit="b/s/Hz"
           />
@@ -702,18 +696,18 @@ export function InversionFigure() {
         readX={(v) => `K = ${Math.round(v)}`}
         series={[
           {
-            name: 'No fading',
+            name: 'AWGN',
             tone: 'ink',
             dash: true,
             points: curve((n) => awgn(n * snr), 1, 16, 16),
           },
           {
-            name: 'Inversion, zero outage',
+            name: 'Inversion (0% outage)',
             tone: 'power',
             points: curve((n) => zeroOutage(snr, n), 1, 16, 16),
           },
           {
-            name: 'Constant power, 1% outage',
+            name: 'Constant power (1% outage)',
             tone: 'rate',
             points: curve((n) => outageCapacity(0.01, snr, n), 1, 16, 16),
           },
@@ -752,24 +746,24 @@ export function HardeningFigure() {
   const y = (v: number) => h - 20 - Math.min(v, 3.2) * ((h - 34) / 3.2)
   return (
     <Figure
-      title="Sixty channel draws with a large receive array"
+      title="Channel hardening in large arrays"
       readouts={
         <>
           <Readout
-            label="Spread of the gain, $1/\sqrt{K}$"
+            label="Gain std. dev. ($1/\sqrt{K}$)"
             value={pct(1 / Math.sqrt(k), 1)}
             tone="rate"
           />
           <Readout
-            label="Mean leak from another user"
+            label="Inter-user leakage"
             value={fix(toDb(sum(slots.map((s) => s.leak)) / 60), 1)}
             unit="dB"
             tone="loss"
           />
           <Readout
-            label="Energy for 1% outage"
+            label="1st percentile gain"
             value={pct(gammaInv(0.01, k) / k, 0)}
-            unit="of the mean"
+            unit="of mean"
           />
         </>
       }
@@ -790,7 +784,7 @@ export function HardeningFigure() {
                 setSeed(seed + 1)
               }}
             >
-              Draw again
+              Resample
             </Button>
           </div>
         </>
@@ -837,12 +831,12 @@ export function HardeningFigure() {
       </div>
       <p className="mt-2 flex flex-wrap gap-x-5 text-[0.9rem]">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-rate" /> own gain per antenna
+          <span className="size-3 rounded-sm bg-rate" /> normalized gain
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-loss" /> leak from a second user
+          <span className="size-3 rounded-sm bg-loss" /> inter-user leakage
         </span>
-        <span>dashed line: mean gain of 1</span>
+        <span>dashed: mean gain = 1</span>
       </p>
     </Figure>
   )

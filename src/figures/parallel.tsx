@@ -4,6 +4,7 @@ import { Segmented, Slider } from '@/components/controls.tsx'
 import { Figure, Readout } from '@/components/Figure.tsx'
 import { curve } from '@/components/scale.ts'
 import { SvgText } from '@/components/SvgText.tsx'
+import { T } from '@/components/Tex.tsx'
 import { clamp, fromDb } from '@/domain/math.ts'
 import { svd2, type Matrix2 } from '@/domain/mimo.ts'
 import { bestOnlyRate, uniformRate, waterfill } from '@/domain/waterfill.ts'
@@ -87,12 +88,11 @@ export function Vessel({
       </svg>
       <p className="mt-2 flex flex-wrap gap-x-5 text-[0.9rem]">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-power" /> power given to the
-          channel
+          <span className="size-3 rounded-sm bg-power" /> allocated power
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-line-strong" /> floor, noise
-          divided by gain
+          <span className="size-3 rounded-sm bg-line-strong" />{' '}
+          <T>{'floor ($1/g_i$)'}</T>
         </span>
       </p>
     </div>
@@ -127,22 +127,22 @@ export function WaterfillFigure() {
     policy === 'water' ? water.total : policy === 'uniform' ? uniform : best
   return (
     <Figure
-      title="Pour power over four parallel channels"
+      title="Water-filling over four channels"
       readouts={
         <>
           <Readout
-            label="Rate with this policy"
+            label="Rate"
             value={fix(rate, 3)}
-            unit="bits per use"
+            unit="bits/use"
             tone="power"
           />
           <Readout
-            label="Best possible"
+            label="Water-filling"
             value={fix(water.total, 3)}
-            unit="bits per use"
+            unit="bits/use"
           />
-          <Readout label="Policy reaches" value={pct(rate / water.total, 1)} />
-          <Readout label="Water level" value={fix(water.level, 3)} />
+          <Readout label="Efficiency" value={pct(rate / water.total, 1)} />
+          <Readout label="Water level $\nu$" value={fix(water.level, 3)} />
         </>
       }
       controls={
@@ -168,7 +168,7 @@ export function WaterfillFigure() {
             ]}
           />
           <Slider
-            label="Total power"
+            label="Total power $P$"
             value={powerDb}
             min={-12}
             max={20}
@@ -193,7 +193,7 @@ export function WaterfillFigure() {
           y={{
             min: 0.4,
             max: 1,
-            label: 'Share of the water-filling rate',
+            label: 'Fraction of water-filling rate',
             format: (v) => pct(v),
           }}
           readX={(v) => `${fix(v, 1)} dB`}
@@ -254,39 +254,39 @@ export function MimoFigure() {
   const tones = ['var(--rate)', 'var(--peer)']
   return (
     <Figure
-      title="Two transmit antennas, two receive antennas"
+      title="$2\times 2$ MIMO singular values"
       readouts={
         <>
           <Readout
             label="Singular values"
-            value={`${fix(s[0])} and ${fix(s[1])}`}
+            value={`${fix(s[0])}, ${fix(s[1])}`}
           />
           <Readout
-            label="Power in stream 1"
+            label="Stream 1 power"
             value={fix(water.powers[0] ?? 0)}
             tone="rate"
           />
           <Readout
-            label="Power in stream 2"
+            label="Stream 2 power"
             value={fix(water.powers[1] ?? 0)}
             tone="peer"
           />
           <Readout
-            label="Capacity, both ends know $\mathbf H$"
+            label="Capacity (CSIT)"
             value={fix(water.total, 2)}
-            unit="bits per use"
+            unit="bits/use"
           />
           <Readout
-            label="Transmitter does not know $\mathbf H$"
+            label="Without CSIT"
             value={fix(uniformRate(gains, fromDb(powerDb)), 2)}
-            unit="bits per use"
+            unit="bits/use"
           />
         </>
       }
       controls={
         <>
           <Slider
-            label="$h_{12}$, antenna 2 to antenna 1"
+            label="$h_{12}$"
             value={h12}
             min={-1.5}
             max={1.5}
@@ -295,7 +295,7 @@ export function MimoFigure() {
             onChange={setH12}
           />
           <Slider
-            label="$h_{21}$, antenna 1 to antenna 2"
+            label="$h_{21}$"
             value={h21}
             min={-1.5}
             max={1.5}
@@ -304,7 +304,7 @@ export function MimoFigure() {
             onChange={setH21}
           />
           <Slider
-            label="$h_{22}$, antenna 2 to antenna 2"
+            label="$h_{22}$"
             value={h22}
             min={-1.5}
             max={1.5}
@@ -313,7 +313,7 @@ export function MimoFigure() {
             onChange={setH22}
           />
           <Slider
-            label="Transmit power over noise"
+            label="Transmit SNR"
             value={powerDb}
             min={-10}
             max={20}
@@ -323,7 +323,7 @@ export function MimoFigure() {
           />
         </>
       }
-      note="Here $h_{11} = 1$ and all gains are real, so the picture fits on paper. Complex channels work the same way."
+      note="Real gains with $h_{11} = 1$ so the transformation fits in 2D."
     >
       <div ref={ref}>
         <svg
@@ -403,9 +403,9 @@ export function MimoFigure() {
           </g>
         </svg>
       </div>
-      <p className="mt-2 text-[0.92rem]">
-        Stream 1 sees a gain of {db(gains[0] ?? 0)}, stream 2 of{' '}
-        {(s[1] ?? 0) < 1e-3 ? 'nothing at all' : db(gains[1] ?? 0)}.
+      <p className="mt-2 text-[0.92rem] text-soft">
+        Stream gains: {db(gains[0] ?? 0)} and{' '}
+        {(s[1] ?? 0) < 1e-3 ? '−∞ dB (rank 1)' : db(gains[1] ?? 0)}.
       </p>
     </Figure>
   )
@@ -419,17 +419,21 @@ export function DegreesFigure() {
   const limit = snr / Math.LN2
   return (
     <Figure
-      title="One power budget split over $K$ equal channels"
+      title="Equal power over $K$ parallel channels"
       readouts={
         <>
           <Readout
-            label={k === 1 ? 'Rate on 1 channel' : `Rate on ${k} channels`}
+            label={k === 1 ? 'Rate (1 channel)' : `Rate (${k} channels)`}
             value={fix(rate(k), 2)}
-            unit="bits per use"
+            unit="bits/use"
             tone="rate"
           />
-          <Readout label="SNR on each" value={db(snr / k)} />
-          <Readout label="Limit" value={fix(limit, 2)} unit="bits per use" />
+          <Readout label="Per-channel SNR" value={db(snr / k)} />
+          <Readout
+            label="Wideband limit"
+            value={fix(limit, 2)}
+            unit="bits/use"
+          />
         </>
       }
       controls={
@@ -465,7 +469,7 @@ export function DegreesFigure() {
           discrete: true,
           ticks: [1, 8, 16, 24, 32],
         }}
-        y={{ min: 0, max: limit * 1.15, label: 'Total bits per use' }}
+        y={{ min: 0, max: limit * 1.15, label: 'Total rate, bits/use' }}
         readX={(v) => `K = ${Math.round(v)}`}
         series={[
           { name: 'Rate', tone: 'rate', points: curve(rate, 1, 32, 32) },

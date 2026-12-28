@@ -1,43 +1,43 @@
 # Up to Capacity
 
-Interactive lessons on how much information a wireless channel can carry, from the entropy of a single symbol to a cell full of fading users.
+Interactive lessons on channel capacity and wireless systems, from single-symbol entropy to multiuser fading.
 
-Read it at [up-to-capacity.elies.site](https://up-to-capacity.elies.site).
+Live site: [up-to-capacity.elies.site](https://up-to-capacity.elies.site)
 
-- 12 lessons with figures you can drag, short questions and optional derivations
-- 27 problems with hints, checked answers, worked solutions and new numbers on demand
-- A practice exam of 4 random problems
-- A formula sheet
+- 12 lessons with interactive figures, quick checks, and expandable derivations
+- 27 multi-part problems with hints, checked answers, worked solutions, and randomized parameters
+- Practice exam generator (4 random problems)
+- Formula sheet
 
 | Part                 | Lessons                                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------------------- |
 | 1. Capacity          | Entropy, compression, noisy channels, the coding theorem, the Gaussian channel, parallel channels, MIMO |
 | 2. Wireless channels | Fading and outage, antenna diversity, fast fading, channel knowledge, OFDM                              |
-| 3. Several users     | Uplink, downlink, multiuser diversity and fair scheduling                                               |
+| 3. Several users     | Uplink, downlink, multiuser diversity, and fair scheduling                                              |
 
-You need basic probability and complex numbers.
+Prerequisites: basic probability and complex numbers.
 
-## Run it
+## Local setup
 
-Node 24 and pnpm 10.
+Requires Node 24 and pnpm 10.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-## Check it
+## Verification
 
 ```bash
-pnpm check   # types, lint, format and tests
+pnpm check   # typecheck, lint, format, and tests
 pnpm build
-pnpm walk    # opens every page of the build in Chromium and moves every control
+pnpm walk    # walks every built page in Chromium and exercises figure controls and problem answers
 ```
 
-`pnpm walk` needs `pnpm exec playwright install chromium` once, or `CHROMIUM_PATH` pointing to an installed browser.
+`pnpm walk` requires `pnpm exec playwright install chromium` once, or `CHROMIUM_PATH` pointing to an existing browser binary.
 
-Found a mistake in a formula or a solution? Open an issue with the page and the numbers you used. [How the code is organised](docs/structure.md).
+See [docs/structure.md](docs/structure.md) for codebase layout.
 
-## Licence
+## License
 
-Code under [MIT](LICENSE). Text, figures and problems under [CC BY 4.0](LICENSE-CONTENT.md). The Atkinson Hyperlegible fonts keep their [Open Font License](public/fonts).
+Code under [MIT](LICENSE). Text, figures, and problems under [CC BY 4.0](LICENSE-CONTENT.md). Atkinson Hyperlegible fonts under the [Open Font License](public/fonts).

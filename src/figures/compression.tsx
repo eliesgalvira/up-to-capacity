@@ -48,14 +48,14 @@ export function KraftFigure() {
   }))
   return (
     <Figure
-      title="Each codeword occupies a slice of a budget of 1"
+      title="Kraft budget for four codewords"
       readouts={
         <>
-          <Readout label="Budget used" value={fix(total, 4)} />
+          <Readout label="Kraft sum" value={fix(total, 4)} />
           {NAMES.map((name, i) => (
             <Readout
               key={name}
-              label={`Codeword for ${name}`}
+              label={`Code ${name}`}
               value={codes?.[i] ?? 'none'}
             />
           ))}
@@ -64,7 +64,7 @@ export function KraftFigure() {
       controls={NAMES.map((name, i) => (
         <Slider
           key={name}
-          label={`Length for ${name}`}
+          label={`Length ${name}`}
           value={lengths[i] ?? 1}
           min={1}
           max={5}
@@ -126,7 +126,7 @@ export function KraftFigure() {
           </text>
           {total > 1 ? (
             <SvgText x={0} y={12} className="label">
-              Over budget: no prefix code has these lengths
+              Kraft sum exceeds 1 (no prefix code)
             </SvgText>
           ) : null}
         </svg>
@@ -144,17 +144,17 @@ export function BlockCodingFigure() {
   const rate = blockRate(p, n)
   return (
     <Figure
-      title="Huffman coding of longer and longer blocks"
+      title="Block Huffman coding"
       readouts={
         <>
           <Readout
-            label={`Rate with blocks of ${n}`}
+            label={`Rate ($N=${n}$)`}
             value={fix(rate, 4)}
-            unit="bits per symbol"
+            unit="bits/sym"
             tone="rate"
           />
-          <Readout label="Entropy" value={fix(h, 4)} unit="bits per symbol" />
-          <Readout label="Codewords to store" value={String(2 ** n)} />
+          <Readout label="Entropy $H$" value={fix(h, 4)} unit="bits/sym" />
+          <Readout label="Codewords ($2^N$)" value={String(2 ** n)} />
         </>
       }
       controls={
@@ -189,7 +189,7 @@ export function BlockCodingFigure() {
           ticks: BLOCKS,
           discrete: true,
         }}
-        y={{ min: 0, max: 1.2, label: 'Bits per source symbol' }}
+        y={{ min: 0, max: 1.2, label: 'Bits/symbol' }}
         readX={(v) => `N = ${Math.round(v)}`}
         series={[
           {
@@ -198,7 +198,7 @@ export function BlockCodingFigure() {
             points: BLOCKS.map((b) => [b, blockRate(p, b)]),
           },
           {
-            name: 'Guarantee $H + 1/N$',
+            name: 'Upper bound $H + 1/N$',
             tone: 'soft',
             dash: true,
             thin: true,
@@ -231,25 +231,23 @@ export function SphereHardeningFigure() {
     samples.filter((s) => Math.abs(s.radius - 1) < 0.1).length / samples.length
   return (
     <Figure
-      title="Length of a noise vector with $N$ samples"
+      title="Sphere hardening of a noise vector"
       readouts={
         <>
-          <Readout label="Samples per vector" value={String(n)} />
           <Readout
-            label="Vectors within 10% of $\sqrt{N}\,\sigma$"
+            label="Within 10% of $\sqrt{N}\,\sigma$"
             value={pct(inside)}
           />
           <Readout
-            label="Spread of the length, about $1/\sqrt{2N}$"
+            label="Relative spread ($\approx 1/\sqrt{2N}$)"
             value={fix(1 / Math.sqrt(2 * n), 3)}
-            unit="of its mean"
           />
         </>
       }
       controls={
         <>
           <Slider
-            label="Vector length $N$"
+            label="Dimension $N$"
             value={logN}
             min={0}
             max={10}
@@ -263,12 +261,12 @@ export function SphereHardeningFigure() {
                 setSeed(seed + 1)
               }}
             >
-              Draw 160 new vectors
+              Resample
             </Button>
           </div>
         </>
       }
-      note="Each dot is one simulated vector, placed at its true length divided by $\sqrt{N}\,\sigma$. The direction on paper is arbitrary, since the vector lives in $N$ dimensions."
+      note="Radius shows $\|\mathbf w\|/(\sqrt{N}\,\sigma)$ for 160 random vectors; angles are arbitrary."
     >
       <div ref={ref}>
         <svg
@@ -316,19 +314,19 @@ export function TypicalSetFigure() {
   const hi = typical.at(-1)?.ones
   return (
     <Figure
-      title="Which sequences of $N$ symbols actually appear"
+      title="Typical set of a binary source"
       readouts={
         <>
           <Readout
-            label="Chance of a typical sequence"
+            label="Typical set probability"
             value={prob(set.probability)}
             tone="power"
           />
           <Readout
-            label="Typical sequences"
+            label="Typical count"
             value={typical.length === 0 ? 'none' : `2^${fix(n * set.rate, 1)}`}
           />
-          <Readout label="All sequences" value={`2^${n}`} />
+          <Readout label="Total sequences" value={`2^${n}`} />
           <Readout label="$N H(X)$" value={fix(n * h, 1)} unit="bits" />
         </>
       }
@@ -365,16 +363,16 @@ export function TypicalSetFigure() {
       }
     >
       <Chart
-        title="Probability of each share of ones"
-        x={{ min: 0, max: 1, label: 'Share of ones in the sequence' }}
+        title="Probability by fraction of ones"
+        x={{ min: 0, max: 1, label: 'Fraction of ones' }}
         y={{
           min: 0,
           max: top,
-          label: 'Probability of that share',
+          label: 'Probability',
           format: (v) => String(Number(v.toPrecision(2))),
         }}
         series={[]}
-        verticals={[{ at: p, label: 'expected share' }]}
+        verticals={[{ at: p, label: '$p$' }]}
         under={(s) => {
           const w = Math.max(1, (s.right - s.left) / (n + 1) - 1)
           return (

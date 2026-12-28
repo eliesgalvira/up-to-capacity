@@ -15,22 +15,21 @@ export function HomePage() {
             Up to Capacity
           </h1>
           <p className="mt-5 text-[1.25rem] leading-relaxed">
-            Every channel has a rate below which errors can be made to vanish,
-            and above which nothing helps. Twelve lessons on where that limit
-            lies, and how wireless systems get close to it.
+            Twelve interactive lessons on channel capacity and wireless systems,
+            from single-symbol entropy to multiuser fading.
           </p>
           <p className="mt-6 flex flex-wrap gap-3">
             <Link
               to="/entropy"
               className="rounded-md bg-ink px-4 py-2 font-semibold text-page"
             >
-              Start with lesson 1
+              Start lesson 1
             </Link>
             <Link
               to="/problems"
               className="rounded-md border border-line-strong bg-sheet px-4 py-2 font-semibold hover:border-ink"
             >
-              Practise problems
+              Practice problems
             </Link>
           </p>
         </div>

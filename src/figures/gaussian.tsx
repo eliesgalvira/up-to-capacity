@@ -27,24 +27,18 @@ export function BandwidthFigure() {
   const snr = power / b
   return (
     <Figure
-      title="Capacity when the same power is spread over more bandwidth"
+      title="Capacity vs. bandwidth at fixed power"
       readouts={
         <>
           <Readout
-            label="Capacity"
+            label="Capacity $C$"
             value={fix(c, 2)}
             unit="Mbit/s"
             tone="rate"
           />
           <Readout label="SNR" value={fix(toDb(snr), 1)} unit="dB" />
-          <Readout
-            label="Twice the power gives"
-            value={`+${pct(doubledPower)}`}
-          />
-          <Readout
-            label="Twice the band gives"
-            value={`+${pct(doubledBand)}`}
-          />
+          <Readout label="2× power" value={`+${pct(doubledPower)}`} />
+          <Readout label="2× bandwidth" value={`+${pct(doubledBand)}`} />
         </>
       }
       controls={
@@ -101,21 +95,17 @@ export function EbN0Figure() {
   const ok = eb >= need
   return (
     <Figure
-      title="Energy per bit against spectral efficiency"
+      title="Minimum $E_b/N_0$ vs. spectral efficiency"
       readouts={
         <>
+          <Readout label="Minimum $E_b/N_0$" value={fix(need, 2)} unit="dB" />
           <Readout
-            label="Minimum $E_b/N_0$ at this efficiency"
-            value={fix(need, 2)}
-            unit="dB"
-          />
-          <Readout
-            label={ok ? 'Margin over the limit' : 'Short of the limit by'}
+            label={ok ? 'Margin' : 'Shortfall'}
             value={fix(Math.abs(eb - need), 2)}
             unit="dB"
             tone={ok ? 'rate' : 'loss'}
           />
-          <Readout label="Floor for any efficiency" value="−1.59" unit="dB" />
+          <Readout label="Shannon limit" value="−1.59" unit="dB" />
         </>
       }
       controls={
@@ -200,24 +190,20 @@ export function ConstellationFigure() {
   const loss = snrDb - toDb(2 ** best - 1)
   return (
     <Figure
-      title="Rate that each constellation can carry"
+      title="QAM mutual information"
       readouts={
         <>
-          <Readout label="Capacity" value={fix(c, 2)} unit="bits per use" />
+          <Readout label="AWGN capacity" value={fix(c, 2)} unit="bits/use" />
           {ORDERS.map((m, i) => (
             <Readout
               key={m}
               label={m === 4 ? 'QPSK' : `${m}-QAM`}
               value={fix(rates[i] ?? 0, 2)}
-              unit="bits per use"
+              unit="bits/use"
               tone={TONES[i] ?? 'rate'}
             />
           ))}
-          <Readout
-            label="256-QAM needs extra power"
-            value={fix(loss, 2)}
-            unit="dB"
-          />
+          <Readout label="256-QAM gap" value={fix(loss, 2)} unit="dB" />
         </>
       }
       controls={
@@ -236,7 +222,7 @@ export function ConstellationFigure() {
         title="Mutual information of QAM constellations against SNR"
         height={350}
         x={{ min: -5, max: 35, label: 'SNR, dB' }}
-        y={{ min: 0, max: 12, label: 'Bits per complex channel use' }}
+        y={{ min: 0, max: 12, label: 'Bits/complex use' }}
         readX={(v) => `${fix(v, 1)} dB`}
         series={[
           {
@@ -264,27 +250,27 @@ export function HardDecisionFigure() {
   const hard = bpskHard(snr)
   return (
     <Figure
-      title="Antipodal signalling with and without a sign detector"
+      title="Soft vs. hard decisions (BPSK)"
       readouts={
         <>
           <Readout
             label="Soft receiver"
             value={fix(soft, 3)}
-            unit="bits per use"
+            unit="bits/use"
             tone="rate"
           />
           <Readout
-            label="Sign detector"
+            label="Hard decision"
             value={fix(hard, 3)}
-            unit="bits per use"
+            unit="bits/use"
             tone="loss"
           />
-          <Readout label="Sign detector keeps" value={pct(hard / soft, 1)} />
+          <Readout label="Hard / soft ratio" value={pct(hard / soft, 1)} />
         </>
       }
       controls={
         <Slider
-          label="SNR per real sample"
+          label="SNR per real use"
           value={snrDb}
           min={-15}
           max={12}
@@ -298,22 +284,22 @@ export function HardDecisionFigure() {
         title="Rates of antipodal signalling against SNR"
         height={290}
         x={{ min: -15, max: 12, label: 'SNR, dB' }}
-        y={{ min: 0, max: 2.1, label: 'Bits per real channel use' }}
+        y={{ min: 0, max: 2.1, label: 'Bits/real use' }}
         readX={(v) => `${fix(v, 1)} dB`}
         series={[
           {
-            name: 'Capacity, any input',
+            name: 'AWGN capacity',
             tone: 'ink',
             dash: true,
             points: curve((x) => awgnReal(fromDb(x)), -15, 12, 55),
           },
           {
-            name: 'Antipodal, soft receiver',
+            name: 'BPSK, soft',
             tone: 'rate',
             points: curve((x) => bpskSoft(fromDb(x)), -15, 12, 55),
           },
           {
-            name: 'Antipodal, sign detector',
+            name: 'BPSK, hard',
             tone: 'loss',
             points: curve((x) => bpskHard(fromDb(x)), -15, 12, 55),
           },

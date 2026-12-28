@@ -65,7 +65,9 @@ export function Derivation({
 export function Slip({ children }: { readonly children: string }) {
   return (
     <div className="my-6 rounded-lg border border-loss/50 bg-loss-wash/60 px-4 py-3 sm:px-5">
-      <p className="text-[0.92rem] font-semibold text-loss-ink">Common slip</p>
+      <p className="text-[0.92rem] font-semibold text-loss-ink">
+        Common mistake
+      </p>
       <p>
         <T>{children}</T>
       </p>
@@ -129,7 +131,7 @@ export function Ask({
         {reply === undefined ? null : (
           <p className="mt-3">
             <strong className="font-semibold">
-              {reply.right === true ? 'Right. ' : 'No. '}
+              {reply.right === true ? 'Correct. ' : 'No. '}
             </strong>
             <T>{reply.reply}</T>
           </p>
@@ -180,6 +182,19 @@ export function Table({
   )
 }
 
-export function Sub({ children }: { readonly children: ReactNode }) {
-  return <h3 className="mt-8 text-[1.2rem] leading-snug">{children}</h3>
+export function Sub({
+  id,
+  children,
+}: {
+  readonly id?: string
+  readonly children: ReactNode
+}) {
+  return (
+    <h3
+      id={id}
+      className="mt-8 scroll-mt-8 text-[1.2rem] leading-snug xl:scroll-mt-0"
+    >
+      {children}
+    </h3>
+  )
 }
