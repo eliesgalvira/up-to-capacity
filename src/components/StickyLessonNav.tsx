@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { LocalizedLink } from '@/lib/locale.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { T } from './Tex.tsx'
 
 export interface TocItem {
@@ -266,6 +269,7 @@ function TocList({
   readonly activeId: string
   readonly onSelect?: (id: string) => void
 }) {
+  const { pathname } = useLocation()
   const containerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
   const [rail, setRail] = useState<RailGeometry | null>(null)
@@ -398,8 +402,8 @@ function TocList({
             const active = item.id === activeId
             return (
               <li key={item.id} className="relative">
-                <a
-                  href={`#${item.id}`}
+                <LocalizedLink
+                  to={{ pathname, hash: `#${item.id}` }}
                   data-toc-id={item.id}
                   aria-current={active ? 'location' : undefined}
                   onClick={() => {
@@ -414,7 +418,7 @@ function TocList({
                   }`}
                 >
                   <T>{item.title}</T>
-                </a>
+                </LocalizedLink>
               </li>
             )
           })}
@@ -431,6 +435,7 @@ export function StickyLessonNav({
   readonly items: ReadonlyArray<TocItem>
   readonly variant: 'desktop' | 'mobile'
 }) {
+  const { t } = useLocale()
   const [activeId, setActiveId] = useActiveToc(items)
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -453,7 +458,8 @@ export function StickyLessonNav({
     0,
     items.findIndex((item) => item.id === activeId),
   )
-  const activeTitle = items[activeIndex]?.title ?? 'On this page'
+  const heading = t('En esta página', 'On this page')
+  const activeTitle = items[activeIndex]?.title ?? heading
 
   if (variant === 'mobile') {
     return (
@@ -464,7 +470,10 @@ export function StickyLessonNav({
           className="flex h-11 w-full items-center gap-2.5 px-4 text-left text-[0.9rem] text-soft sm:px-6"
           aria-expanded={open}
           aria-controls="lesson-toc-popover"
-          aria-label={`On this page: section ${activeIndex + 1} of ${items.length}, ${activeTitle.replace(/\$/g, '')}`}
+          aria-label={t(
+            `En esta página: sección ${activeIndex + 1} de ${items.length}, ${activeTitle.replace(/\$/g, '')}`,
+            `On this page: section ${activeIndex + 1} of ${items.length}, ${activeTitle.replace(/\$/g, '')}`,
+          )}
           onClick={() => {
             setOpen((current) => !current)
           }}
@@ -474,7 +483,7 @@ export function StickyLessonNav({
             {activeIndex + 1}/{items.length}
           </span>
           <span className="min-w-0 flex-1 truncate text-ink">
-            {open ? 'On this page' : <T>{activeTitle}</T>}
+            {open ? heading : <T>{activeTitle}</T>}
           </span>
           <ChevronDownIcon open={open} />
         </button>
@@ -500,12 +509,12 @@ export function StickyLessonNav({
 
   return (
     <nav
-      aria-label="On this page"
+      aria-label={heading}
       className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col pt-10 pb-8 xl:flex"
     >
       <div className="mb-3 flex items-center gap-2 text-soft">
         <AlignLeftIcon />
-        <p className="text-[0.875rem] font-medium">On this page</p>
+        <p className="text-[0.875rem] font-medium">{heading}</p>
       </div>
       <TocList items={items} activeId={activeId} onSelect={setActiveId} />
     </nav>

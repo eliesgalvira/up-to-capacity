@@ -8,6 +8,7 @@ import {
   maxEntropyWithMean,
   normalise,
 } from '@/domain/entropy.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useWidth } from '@/lib/use-width.ts'
 import { fix } from '@/lib/format.ts'
 import { SvgText } from '@/components/SvgText.tsx'
@@ -16,18 +17,27 @@ import { T } from '@/components/Tex.tsx'
 const NAMES = ['A', 'B', 'C', 'D'] as const
 
 export function SymbolWeightsFigure() {
+  const { t } = useLocale()
   const [weights, setWeights] = useState<ReadonlyArray<number>>([8, 4, 2, 2])
   const p = normalise(weights)
   const h = entropy(p)
   return (
     <Figure
-      title="Four-symbol source"
+      title={t('Fuente de cuatro símbolos', 'Four-symbol source')}
       readouts={
         <>
-          <Readout label="Entropy $H(X)$" value={fix(h, 3)} unit="bits" />
-          <Readout label="Maximum ($\log_2 4$)" value="2.000" unit="bits" />
           <Readout
-            label="Redundancy ($2 - H$)"
+            label={t('Entropía $H(X)$', 'Entropy $H(X)$')}
+            value={fix(h, 3)}
+            unit="bits"
+          />
+          <Readout
+            label={t('Máximo ($\\log_2 4$)', 'Maximum ($\\log_2 4$)')}
+            value="2.000"
+            unit="bits"
+          />
+          <Readout
+            label={t('Redundancia ($2 - H$)', 'Redundancy ($2 - H$)')}
             value={fix(2 - h, 3)}
             unit="bits"
           />
@@ -36,7 +46,7 @@ export function SymbolWeightsFigure() {
       controls={NAMES.map((name, i) => (
         <Slider
           key={name}
-          label={`Weight ${name}`}
+          label={t(`Peso ${name}`, `Weight ${name}`)}
           value={weights[i] ?? 0}
           min={0}
           max={16}
@@ -53,7 +63,9 @@ export function SymbolWeightsFigure() {
     >
       <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <div>
-          <p className="mb-2 text-[0.92rem] text-soft">Probability</p>
+          <p className="mb-2 text-[0.92rem] text-soft">
+            {t('Probabilidad', 'Probability')}
+          </p>
           <Bars
             labelWidth="1.2rem"
             max={1}
@@ -66,7 +78,12 @@ export function SymbolWeightsFigure() {
         </div>
         <div>
           <p className="mb-2 text-[0.92rem] text-soft">
-            <T>{'Information $-\\log_2 p_i$ (bits)'}</T>
+            <T>
+              {t(
+                'Información $-\\log_2 p_i$ (bits)',
+                'Information $-\\log_2 p_i$ (bits)',
+              )}
+            </T>
           </p>
           <Bars
             labelWidth="1.2rem"
@@ -77,7 +94,7 @@ export function SymbolWeightsFigure() {
               return {
                 label: name,
                 segments: [{ value: info, tone: 'power' }],
-                value: pi > 0 ? fix(info, 2) : 'never',
+                value: pi > 0 ? fix(info, 2) : t('nunca', 'never'),
               }
             })}
           />
@@ -98,6 +115,7 @@ function EntropyBlocks({
   readonly hxy: number
   readonly mi: number
 }) {
+  const { t } = useLocale()
   const { ref, width } = useWidth()
   const unit = (width - 4) / 2
   const rows = [
@@ -130,7 +148,10 @@ function EntropyBlocks({
     <div ref={ref}>
       <svg
         role="img"
-        aria-label="Entropies drawn as bars on a common scale of 0 to 2 bits"
+        aria-label={t(
+          'Entropías dibujadas como barras en una escala común de 0 a 2 bits',
+          'Entropies drawn as bars on a common scale of 0 to 2 bits',
+        )}
         width={width}
         height={236}
         className="chart block max-w-full"
@@ -177,6 +198,7 @@ function EntropyBlocks({
 }
 
 export function JointEntropyFigure() {
+  const { t } = useLocale()
   const [px, setPx] = useState(0.5)
   const [a, setA] = useState(0.1)
   const [b, setB] = useState(0.8)
@@ -187,7 +209,10 @@ export function JointEntropyFigure() {
   const e = jointEntropies(joint)
   return (
     <Figure
-      title="Joint entropy and mutual information"
+      title={t(
+        'Entropía conjunta e información mutua',
+        'Joint entropy and mutual information',
+      )}
       readouts={
         <>
           <Readout
@@ -251,20 +276,31 @@ export function JointEntropyFigure() {
 const SCORES = [3, 2, 1, 0] as const
 
 export function MaxEntropyFigure() {
+  const { t } = useLocale()
   const [mu, setMu] = useState(2)
   const { beta, p } = maxEntropyWithMean(SCORES, mu)
   return (
     <Figure
-      title="Maximum-entropy distribution"
+      title={t(
+        'Distribución de máxima entropía',
+        'Maximum-entropy distribution',
+      )}
       readouts={
         <>
-          <Readout label="Multiplier $\beta$" value={fix(beta, 3)} />
-          <Readout label="Entropy" value={fix(entropy(p), 3)} unit="bits" />
+          <Readout
+            label={t('Multiplicador $\\beta$', 'Multiplier $\\beta$')}
+            value={fix(beta, 3)}
+          />
+          <Readout
+            label={t('Entropía', 'Entropy')}
+            value={fix(entropy(p), 3)}
+            unit="bits"
+          />
         </>
       }
       controls={
         <Slider
-          label="Target mean $\mu$"
+          label={t('Media objetivo $\\mu$', 'Target mean $\\mu$')}
           value={mu}
           min={0.1}
           max={2.9}

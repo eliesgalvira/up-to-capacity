@@ -23,6 +23,7 @@ import {
   type Channel,
 } from '@/domain/dmc.ts'
 import { F } from '@/domain/math.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useWidth } from '@/lib/use-width.ts'
 import { fix, pct, prob } from '@/lib/format.ts'
 
@@ -46,6 +47,7 @@ function Branches({
   readonly outputs: ReadonlyArray<string>
   readonly input: ReadonlyArray<number>
 }) {
+  const { t } = useLocale()
   const { ref, width } = useWidth(300)
   const h = 210
   const x1 = 34
@@ -56,16 +58,19 @@ function Branches({
     <div ref={ref}>
       <svg
         role="img"
-        aria-label="Branches from sent to received symbols, thickness proportional to probability"
+        aria-label={t(
+          'Ramas de símbolos enviados a recibidos, con grosor proporcional a la probabilidad',
+          'Branches from sent to received symbols, thickness proportional to probability',
+        )}
         width={width}
         height={h}
         className="chart block max-w-full"
       >
         <text x={x1} y={14} textAnchor="middle">
-          sent
+          {t('enviado', 'sent')}
         </text>
         <text x={x2} y={14} textAnchor="middle">
-          received
+          {t('recibido', 'received')}
         </text>
         {channel.flatMap((row, i) =>
           row.map((w, j) => {
@@ -131,6 +136,7 @@ function Branches({
 }
 
 export function ChannelExplorerFigure() {
+  const { t } = useLocale()
   const [kind, setKind] = useState<Kind>('z')
   const [p, setP] = useState(0.5)
   const [q, setQ] = useState(0.5)
@@ -141,46 +147,51 @@ export function ChannelExplorerFigure() {
   const bestQ = best.capacity < 1e-6 ? 0.5 : (best.input[1] ?? 0.5)
   return (
     <Figure
-      title="Binary channel mutual information"
+      title={t(
+        'Información mutua de un canal binario',
+        'Binary channel mutual information',
+      )}
       readouts={
         <>
           <Readout
             label="$I(X;Y)$"
             value={fix(e.mi, 4)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="rate"
           />
           <Readout
             label="$H(X|Y)$"
             value={fix(e.hxGivenY, 4)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="loss"
           />
           <Readout
-            label="Capacity $C$"
+            label={t('Capacidad $C$', 'Capacity $C$')}
             value={fix(best.capacity, 4)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
           />
           <Readout
-            label="Optimal $q$"
-            value={best.capacity < 1e-6 ? 'any' : fix(bestQ, 3)}
+            label={t('$q$ óptimo', 'Optimal $q$')}
+            value={
+              best.capacity < 1e-6 ? t('cualquiera', 'any') : fix(bestQ, 3)
+            }
           />
         </>
       }
       controls={
         <>
           <Segmented
-            label="Channel"
+            label={t('Canal', 'Channel')}
             value={kind}
             onChange={setKind}
             options={[
-              { id: 'z', name: 'Z-channel' },
+              { id: 'z', name: t('Canal Z', 'Z-channel') },
               { id: 'bsc', name: 'BSC' },
               { id: 'bec', name: 'BEC' },
             ]}
           />
           <Slider
-            label="Error probability $p$"
+            label={t('Probabilidad de error $p$', 'Error probability $p$')}
             value={p}
             min={0}
             max={1}
@@ -189,7 +200,7 @@ export function ChannelExplorerFigure() {
             onChange={setP}
           />
           <Slider
-            label="Input $\Pr(X=1) = q$"
+            label={t('Entrada $\\Pr(X=1) = q$', 'Input $\\Pr(X=1) = q$')}
             value={q}
             min={0}
             max={1}
@@ -203,13 +214,24 @@ export function ChannelExplorerFigure() {
       <div className="grid gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         <Branches channel={w} outputs={outputs} input={[1 - q, q]} />
         <Chart
-          title="Mutual information vs. input probability"
+          title={t(
+            'Información mutua frente a la probabilidad de entrada',
+            'Mutual information vs. input probability',
+          )}
           height={250}
-          x={{ min: 0, max: 1, label: 'Input probability $q$' }}
-          y={{ min: 0, max: 1, label: '$I(X;Y)$, bits/use' }}
+          x={{
+            min: 0,
+            max: 1,
+            label: t('Prob. de entrada $q$', 'Input probability $q$'),
+          }}
+          y={{
+            min: 0,
+            max: 1,
+            label: t('$I(X;Y)$, bits/uso', '$I(X;Y)$, bits/use'),
+          }}
           series={[
             {
-              name: 'Mutual information',
+              name: t('Información mutua', 'Mutual information'),
               tone: 'rate',
               points: curve((a) => mutualInformation(w, [1 - a, a]), 0, 1, 81),
             },
@@ -225,33 +247,40 @@ export function ChannelExplorerFigure() {
 }
 
 export function CascadeFigure() {
+  const { t } = useLocale()
   const [p, setP] = useState(0.05)
   const [hops, setHops] = useState(4)
   const flip = cascadeFlip(p, hops)
   return (
     <Figure
-      title="Cascaded binary relays"
+      title={t('Relés binarios en cascada', 'Cascaded binary relays')}
       readouts={
         <>
           <Readout
-            label="Forward raw bits"
+            label={t('Reenvío sin decodificar', 'Forward raw bits')}
             value={fix(1 - F(flip), 3)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="loss"
           />
           <Readout
-            label="Decode-and-forward"
+            label={t('Decodificar y reenviar', 'Decode-and-forward')}
             value={fix(1 - F(p), 3)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="rate"
           />
-          <Readout label="End-to-end flip rate" value={pct(flip, 1)} />
+          <Readout
+            label={t('Tasa de error extremo a extremo', 'End-to-end flip rate')}
+            value={pct(flip, 1)}
+          />
         </>
       }
       controls={
         <>
           <Slider
-            label="Hop flip probability $p$"
+            label={t(
+              'Probabilidad de error por salto $p$',
+              'Hop flip probability $p$',
+            )}
             value={p}
             min={0.01}
             max={0.3}
@@ -260,7 +289,7 @@ export function CascadeFigure() {
             onChange={setP}
           />
           <Slider
-            label="Hops"
+            label={t('Saltos', 'Hops')}
             value={hops}
             min={1}
             max={20}
@@ -272,24 +301,35 @@ export function CascadeFigure() {
       }
     >
       <Chart
-        title="Capacity of the chain against the number of hops"
+        title={t(
+          'Capacidad de la cadena frente al número de saltos',
+          'Capacity of the chain against the number of hops',
+        )}
         x={{
           min: 1,
           max: 20,
-          label: 'Hops',
+          label: t('Saltos', 'Hops'),
           ticks: [1, 5, 10, 15, 20],
           discrete: true,
         }}
-        y={{ min: 0, max: 1, label: 'Capacity, bits/use' }}
-        readX={(v) => (v === 1 ? '1 hop' : `${fix(v, 0)} hops`)}
+        y={{
+          min: 0,
+          max: 1,
+          label: t('Capacidad, bits/uso', 'Capacity, bits/use'),
+        }}
+        readX={(v) =>
+          v === 1
+            ? t('1 salto', '1 hop')
+            : t(`${fix(v, 0)} saltos`, `${fix(v, 0)} hops`)
+        }
         series={[
           {
-            name: 'Decode-and-forward',
+            name: t('Decodificar y reenviar', 'Decode-and-forward'),
             tone: 'rate',
             points: curve(() => 1 - F(p), 1, 20, 20),
           },
           {
-            name: 'Forward raw bits',
+            name: t('Reenvío sin decodificar', 'Forward raw bits'),
             tone: 'loss',
             dash: true,
             points: curve((n) => 1 - F(cascadeFlip(p, n)), 1, 20, 20),
@@ -305,6 +345,7 @@ export function CascadeFigure() {
 }
 
 export function RepetitionFigure() {
+  const { t } = useLocale()
   const [p, setP] = useState(0.1)
   const [k, setK] = useState(1)
   const n = 2 * k + 1
@@ -314,20 +355,31 @@ export function RepetitionFigure() {
   const lowest = 10 ** Math.floor(Math.log10(repetitionError(p, 41)))
   return (
     <Figure
-      title="Repetition coding vs. capacity"
+      title={t(
+        'Código de repetición frente a capacidad',
+        'Repetition coding vs. capacity',
+      )}
       readouts={
         <>
           <Readout
-            label={n === 1 ? 'Uncoded ($n=1$)' : `Repetition ($n=${n}$)`}
+            label={
+              n === 1
+                ? t('Sin codificar ($n=1$)', 'Uncoded ($n=1$)')
+                : t(`Repetición ($n=${n}$)`, `Repetition ($n=${n}$)`)
+            }
             value={prob(error)}
             unit="BER"
             tone="loss"
           />
-          <Readout label="Rate $1/n$" value={fix(1 / n, 3)} unit="bits/use" />
           <Readout
-            label="Capacity $C$"
+            label={t('Tasa $1/n$', 'Rate $1/n$')}
+            value={fix(1 / n, 3)}
+            unit={t('bits/uso', 'bits/use')}
+          />
+          <Readout
+            label={t('Capacidad $C$', 'Capacity $C$')}
             value={fix(c, 3)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="rate"
           />
         </>
@@ -335,7 +387,7 @@ export function RepetitionFigure() {
       controls={
         <>
           <Slider
-            label="Flip probability $p$"
+            label={t('Probabilidad de error $p$', 'Flip probability $p$')}
             value={p}
             min={0.01}
             max={0.3}
@@ -344,7 +396,7 @@ export function RepetitionFigure() {
             onChange={setP}
           />
           <Slider
-            label="Repetitions $n$"
+            label={t('Repeticiones $n$', 'Repetitions $n$')}
             value={k}
             min={0}
             max={20}
@@ -356,11 +408,30 @@ export function RepetitionFigure() {
       }
     >
       <Chart
-        title="Error probability against rate for repetition codes"
-        x={{ min: 0, max: 1, label: 'Rate $R$, bits/use' }}
-        y={{ min: lowest, max: 1, log: true, label: 'Bit error probability' }}
+        title={t(
+          'Probabilidad de error frente a la tasa para códigos de repetición',
+          'Error probability against rate for repetition codes',
+        )}
+        x={{
+          min: 0,
+          max: 1,
+          label: t('Tasa $R$, bits/uso', 'Rate $R$, bits/use'),
+        }}
+        y={{
+          min: lowest,
+          max: 1,
+          log: true,
+          label: t('Prob. de error de bit', 'Bit error probability'),
+        }}
         series={[]}
-        verticals={[{ at: c, label: 'capacity', tone: 'rate', labelY: 0.86 }]}
+        verticals={[
+          {
+            at: c,
+            label: t('capacidad', 'capacity'),
+            tone: 'rate',
+            labelY: 0.86,
+          },
+        ]}
         under={(s) => (
           <rect
             x={s.left}
@@ -388,6 +459,7 @@ export function RepetitionFigure() {
 
 /** Received words of length 8 as cells, grouped in clusters of 2^(N H(Y|X)). */
 export function ClusterFigure() {
+  const { t } = useLocale()
   const [p, setP] = useState(0.03)
   const n = 8
   const { ref, width } = useWidth()
@@ -398,25 +470,35 @@ export function ClusterFigure() {
   const tones = ['var(--rate)', 'var(--peer)', 'var(--power)', 'var(--loss)']
   return (
     <Figure
-      title="Packing output clusters ($N=8$)"
+      title={t(
+        'Empaquetado de grupos de salida ($N=8$)',
+        'Packing output clusters ($N=8$)',
+      )}
       readouts={
         <>
-          <Readout label="Output space" value="256" unit="= 2⁸" />
           <Readout
-            label="Cluster size ($2^{8F(p)}$)"
+            label={t('Espacio de salida', 'Output space')}
+            value="256"
+            unit="= 2⁸"
+          />
+          <Readout
+            label={t(
+              'Tamaño de grupo ($2^{8F(p)}$)',
+              'Cluster size ($2^{8F(p)}$)',
+            )}
             value={String(clusterSize)}
           />
-          <Readout label="Clusters" value={String(clusters)} />
+          <Readout label={t('Grupos', 'Clusters')} value={String(clusters)} />
           <Readout
-            label="Rate ($\log_2 M / 8$)"
+            label={t('Tasa ($\\log_2 M / 8$)', 'Rate ($\\log_2 M / 8$)')}
             value={fix(Math.log2(clusters) / n, 2)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
           />
         </>
       }
       controls={
         <Slider
-          label="Flip probability $p$"
+          label={t('Probabilidad de error $p$', 'Flip probability $p$')}
           value={p}
           min={0}
           max={0.5}
@@ -425,12 +507,18 @@ export function ClusterFigure() {
           onChange={setP}
         />
       }
-      note="Schematic for $N=8$: $\frac{1}{N}\log_2(\text{cluster size})$ converges to $H(Y|X)$ as $N\to\infty$, and real clusters scatter across $\{0,1\}^N$."
+      note={t(
+        'Esquema para $N=8$: $\\frac{1}{N}\\log_2(\\text{tamaño de grupo})$ converge a $H(Y|X)$ cuando $N\\to\\infty$, y los grupos reales se reparten por $\\{0,1\\}^N$.',
+        'Schematic for $N=8$: $\\frac{1}{N}\\log_2(\\text{cluster size})$ converges to $H(Y|X)$ as $N\\to\\infty$, and real clusters scatter across $\\{0,1\\}^N$.',
+      )}
     >
       <div ref={ref}>
         <svg
           role="img"
-          aria-label={`${clusters} clusters of ${clusterSize} received words`}
+          aria-label={t(
+            `${clusters} grupos de ${clusterSize} palabras recibidas`,
+            `${clusters} clusters of ${clusterSize} received words`,
+          )}
           width={width}
           height={size}
           className="chart block max-w-full"
@@ -463,11 +551,8 @@ export function ClusterFigure() {
 
 const LENGTHS = [100, 1000, 10000] as const
 
-export function BlockErrorFigure({
-  title = 'Packet error across capacity',
-}: {
-  readonly title?: string
-}) {
+export function BlockErrorFigure({ title }: { readonly title?: string }) {
+  const { t } = useLocale()
   const [p, setP] = useState(0.05)
   const [rate, setRate] = useState(0.65)
   const [n, setN] = useState<'100' | '1000' | '10000'>('1000')
@@ -477,19 +562,36 @@ export function BlockErrorFigure({
   const lost = packets.filter(Boolean).length
   return (
     <Figure
-      title={title}
+      title={
+        title ??
+        t(
+          'Error de paquete al cruzar la capacidad',
+          'Packet error across capacity',
+        )
+      }
       readouts={
         <>
-          <Readout label="Packet error" value={prob(error)} tone="loss" />
-          <Readout label="Lost packets" value={`${lost}/100`} />
           <Readout
-            label="Capacity $C$"
+            label={t('Error de paquete', 'Packet error')}
+            value={prob(error)}
+            tone="loss"
+          />
+          <Readout
+            label={t('Paquetes perdidos', 'Lost packets')}
+            value={`${lost}/100`}
+          />
+          <Readout
+            label={t('Capacidad $C$', 'Capacity $C$')}
             value={fix(c, 3)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="rate"
           />
           <Readout
-            label={rate <= c ? 'Below capacity' : 'Above capacity'}
+            label={
+              rate <= c
+                ? t('Por debajo de la capacidad', 'Below capacity')
+                : t('Por encima de la capacidad', 'Above capacity')
+            }
             value={pct(Math.abs(1 - rate / c), 1)}
           />
         </>
@@ -497,16 +599,16 @@ export function BlockErrorFigure({
       controls={
         <>
           <Slider
-            label="Rate $R$"
+            label={t('Tasa $R$', 'Rate $R$')}
             value={rate}
             min={0.05}
             max={1}
             step={0.005}
-            format={(v) => `${fix(v, 3)} bits/use`}
+            format={(v) => `${fix(v, 3)} ${t('bits/uso', 'bits/use')}`}
             onChange={setRate}
           />
           <Slider
-            label="Flip probability $p$"
+            label={t('Probabilidad de error $p$', 'Flip probability $p$')}
             value={p}
             min={0.005}
             max={0.25}
@@ -515,7 +617,7 @@ export function BlockErrorFigure({
             onChange={setP}
           />
           <Segmented
-            label="Packet length $N$"
+            label={t('Longitud de paquete $N$', 'Packet length $N$')}
             value={n}
             onChange={setN}
             options={[
@@ -526,13 +628,27 @@ export function BlockErrorFigure({
           />
         </>
       }
-      note="Normal approximation for optimal finite-length BSC codes; grid shows 100 simulated packets."
+      note={t(
+        'Aproximación normal para códigos óptimos de longitud finita en un BSC; la cuadrícula muestra 100 paquetes simulados.',
+        'Normal approximation for optimal finite-length BSC codes; grid shows 100 simulated packets.',
+      )}
     >
       <Chart
-        title="Packet error probability against rate for three packet lengths"
+        title={t(
+          'Probabilidad de error de paquete frente a la tasa para tres longitudes de paquete',
+          'Packet error probability against rate for three packet lengths',
+        )}
         height={300}
-        x={{ min: 0, max: 1, label: 'Rate $R$, bits/use' }}
-        y={{ min: 0, max: 1, label: 'Packet error probability' }}
+        x={{
+          min: 0,
+          max: 1,
+          label: t('Tasa $R$, bits/uso', 'Rate $R$, bits/use'),
+        }}
+        y={{
+          min: 0,
+          max: 1,
+          label: t('Prob. de error de paquete', 'Packet error probability'),
+        }}
         readX={(v) => `R = ${fix(v, 3)}`}
         readY={prob}
         series={LENGTHS.map((length, i) => ({
@@ -542,13 +658,18 @@ export function BlockErrorFigure({
           dash: i === 0,
           points: curve((r) => bestBlockError(p, length, r), 0, 1, 401),
         }))}
-        verticals={[{ at: c, label: 'capacity $C$', labelY: 0.06 }]}
+        verticals={[
+          { at: c, label: t('capacidad $C$', 'capacity $C$'), labelY: 0.06 },
+        ]}
         marks={[{ x: rate, y: error, tone: 'loss' }]}
       />
       <div
         className="mt-3 grid grid-cols-[repeat(25,minmax(0,1fr))] gap-[3px]"
         role="img"
-        aria-label={`${lost} of 100 simulated packets lost`}
+        aria-label={t(
+          `${lost} de 100 paquetes simulados perdidos`,
+          `${lost} of 100 simulated packets lost`,
+        )}
       >
         {packets.map((bad, i) => (
           <span
@@ -566,6 +687,7 @@ export function BlockErrorFigure({
 }
 
 export function ExponentFigure() {
+  const { t } = useLocale()
   const [p, setP] = useState(0.05)
   const [share, setShare] = useState(0.8)
   const c = bscCapacity(p)
@@ -574,27 +696,41 @@ export function ExponentFigure() {
   const needed = e <= 0 ? Infinity : -Math.log2(1e-6) / e
   return (
     <Figure
-      title="Random-coding error exponent"
+      title={t(
+        'Exponente de error de codificación aleatoria',
+        'Random-coding error exponent',
+      )}
       readouts={
         <>
           <Readout
-            label="Exponent $E(R)$"
+            label={t('Exponente $E(R)$', 'Exponent $E(R)$')}
             value={fix(e, 4)}
             unit="bits"
             tone="rate"
           />
           <Readout
-            label="Block length ($P_e \le 10^{-6}$)"
-            value={Number.isFinite(needed) ? String(Math.ceil(needed)) : 'none'}
-            unit={Number.isFinite(needed) ? 'uses' : ''}
+            label={t(
+              'Longitud de bloque ($P_e \\le 10^{-6}$)',
+              'Block length ($P_e \\le 10^{-6}$)',
+            )}
+            value={
+              Number.isFinite(needed)
+                ? String(Math.ceil(needed))
+                : t('ninguna', 'none')
+            }
+            unit={Number.isFinite(needed) ? t('usos', 'uses') : ''}
           />
-          <Readout label="Rate $R$" value={fix(rate, 3)} unit="bits/use" />
+          <Readout
+            label={t('Tasa $R$', 'Rate $R$')}
+            value={fix(rate, 3)}
+            unit={t('bits/uso', 'bits/use')}
+          />
         </>
       }
       controls={
         <>
           <Slider
-            label="Rate ($R/C$)"
+            label={t('Tasa ($R/C$)', 'Rate ($R/C$)')}
             value={share}
             min={0.1}
             max={1}
@@ -603,7 +739,7 @@ export function ExponentFigure() {
             onChange={setShare}
           />
           <Slider
-            label="Flip probability $p$"
+            label={t('Probabilidad de error $p$', 'Flip probability $p$')}
             value={p}
             min={0.01}
             max={0.25}
@@ -615,19 +751,30 @@ export function ExponentFigure() {
       }
     >
       <Chart
-        title="Random coding exponent against rate"
+        title={t(
+          'Exponente de codificación aleatoria frente a la tasa',
+          'Random coding exponent against rate',
+        )}
         height={270}
-        x={{ min: 0, max: 1, label: 'Rate $R$, bits/use' }}
-        y={{ min: 0, max: 0.8, label: 'Exponent $E(R)$, bits' }}
+        x={{
+          min: 0,
+          max: 1,
+          label: t('Tasa $R$, bits/uso', 'Rate $R$, bits/use'),
+        }}
+        y={{
+          min: 0,
+          max: 0.8,
+          label: t('Exponente $E(R)$, bits', 'Exponent $E(R)$, bits'),
+        }}
         series={[
           {
-            name: 'Exponent',
+            name: t('Exponente', 'Exponent'),
             tone: 'rate',
             area: true,
             points: curve((r) => randomCodingExponent(p, r), 0, c, 100),
           },
         ]}
-        verticals={[{ at: c, label: 'capacity' }]}
+        verticals={[{ at: c, label: t('capacidad', 'capacity') }]}
         marks={[{ x: rate, y: e, tone: 'rate' }]}
       />
     </Figure>
@@ -635,63 +782,71 @@ export function ExponentFigure() {
 }
 
 export function FanoFigure() {
+  const { t } = useLocale()
   const [c, setC] = useState(0.5)
   const [r, setR] = useState(0.8)
   const floor = fanoBitErrorFloor(r, c)
   return (
     <Figure
-      title="Fano bit-error floor"
+      title={t('Cota inferior de error de bit de Fano', 'Fano bit-error floor')}
       readouts={
         <>
           <Readout
-            label="BER lower bound"
+            label={t('Cota inferior de BER', 'BER lower bound')}
             value={floor === 0 ? '0' : pct(floor, 2)}
             tone="loss"
           />
           <Readout
-            label="Equivocation bound"
+            label={t('Cota de equivocación', 'Equivocation bound')}
             value={fix(Math.max(0, 1 - c / r), 3)}
-            unit="bits/info bit"
+            unit={t('bits/bit info', 'bits/info bit')}
           />
         </>
       }
       controls={
         <>
           <Slider
-            label="Rate $R$"
+            label={t('Tasa $R$', 'Rate $R$')}
             value={r}
             min={0.05}
             max={2}
             step={0.01}
-            format={(v) => `${fix(v)} bits/use`}
+            format={(v) => `${fix(v)} ${t('bits/uso', 'bits/use')}`}
             onChange={setR}
           />
           <Slider
-            label="Capacity $C$"
+            label={t('Capacidad $C$', 'Capacity $C$')}
             value={c}
             min={0.1}
             max={1}
             step={0.01}
-            format={(v) => `${fix(v)} bits/use`}
+            format={(v) => `${fix(v)} ${t('bits/uso', 'bits/use')}`}
             onChange={setC}
           />
         </>
       }
     >
       <Chart
-        title="Lowest bit error rate against rate"
+        title={t(
+          'Menor tasa de error de bit frente a la tasa',
+          'Lowest bit error rate against rate',
+        )}
         height={270}
-        x={{ min: 0, max: 2, label: 'Rate $R$, bits/use' }}
+        x={{
+          min: 0,
+          max: 2,
+          label: t('Tasa $R$, bits/uso', 'Rate $R$, bits/use'),
+        }}
         y={{
           min: 0,
           max: 0.5,
-          label: 'Bit error rate',
+          label: t('Tasa de error de bit', 'Bit error rate'),
           format: (v) => pct(v),
         }}
         readY={(v) => pct(v, 2)}
         series={[
           {
-            name: 'Fano floor',
+            name: t('Cota de Fano', 'Fano floor'),
             tone: 'loss',
             points: curve((x) => fanoBitErrorFloor(x, c), 0, 2, 201),
           },
@@ -715,11 +870,11 @@ export function FanoFigure() {
               y={s.bottom - 14}
               textAnchor="end"
             >
-              impossible
+              {t('imposible', 'impossible')}
             </SvgText>
           </>
         )}
-        verticals={[{ at: c, label: 'capacity' }]}
+        verticals={[{ at: c, label: t('capacidad', 'capacity') }]}
         marks={[{ x: r, y: floor, tone: 'loss' }]}
       />
     </Figure>

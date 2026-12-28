@@ -1,5 +1,11 @@
 import type { AskOption, DerivationStep } from '@/components/blocks.tsx'
 import { makeRng } from '@/domain/rng.ts'
+import type { Locale } from '@/lib/locale-context.ts'
+
+export interface LocalizedText {
+  readonly es: string
+  readonly en: string
+}
 
 export type Answer =
   | {
@@ -27,12 +33,12 @@ export interface ProblemInstance {
 
 export interface Problem {
   readonly id: string
-  readonly title: string
-  readonly summary: string
+  readonly title: LocalizedText
+  readonly summary: LocalizedText
   /** Path of the lesson it belongs to. */
   readonly lesson: string
   readonly part: 1 | 2 | 3
-  readonly build: (choose: Choose) => ProblemInstance
+  readonly build: (choose: Choose, locale?: Locale) => ProblemInstance
 }
 
 /** Picks one option per call. Set 0 always takes the first of each list. */

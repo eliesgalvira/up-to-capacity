@@ -24,12 +24,14 @@ import {
   type Scheduler,
 } from '@/domain/multiuser.ts'
 import { makeRng } from '@/domain/rng.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useWidth } from '@/lib/use-width.ts'
 import { fix, pct } from '@/lib/format.ts'
 
 type UplinkScheme = 'first1' | 'first2' | 'share' | 'split' | 'fdma' | 'noise'
 
 export function UplinkFigure() {
+  const { t } = useLocale()
   const [p1, setP1] = useState(12)
   const [p2, setP2] = useState(5)
   const [scheme, setScheme] = useState<UplinkScheme>('first1')
@@ -61,53 +63,72 @@ export function UplinkFigure() {
   const max = Math.max(r.r1Max, r.r2Max) * 1.12
   const knobLabel =
     scheme === 'share'
-      ? 'Time on corner A'
+      ? t('Tiempo en la esquina A', 'Time on corner A')
       : scheme === 'split'
-        ? 'Layer-2 power ($1-\\theta$)'
-        : 'User 1 bandwidth $a$'
+        ? t('Potencia de capa 2 ($1-\\theta$)', 'Layer-2 power ($1-\\theta$)')
+        : t('Ancho de banda usuario 1 $a$', 'User 1 bandwidth $a$')
   return (
     <Figure
-      title="Two-user uplink capacity region"
+      title={t(
+        'Región de capacidad del enlace ascendente (2 usuarios)',
+        'Two-user uplink capacity region',
+      )}
       readouts={
         <>
           <Readout
-            label="User 1"
+            label={t('Usuario 1', 'User 1')}
             value={fix(point.r1, 2)}
             unit="b/s/Hz"
             tone="rate"
           />
           <Readout
-            label="User 2"
+            label={t('Usuario 2', 'User 2')}
             value={fix(point.r2, 2)}
             unit="b/s/Hz"
             tone="peer"
           />
-          <Readout label="Sum rate" value={fix(total, 2)} unit="b/s/Hz" />
           <Readout
-            label="Symmetric rate"
+            label={t('Tasa suma', 'Sum rate')}
+            value={fix(total, 2)}
+            unit="b/s/Hz"
+          />
+          <Readout
+            label={t('Tasa simétrica', 'Symmetric rate')}
             value={fix(r.symmetric, 2)}
             unit="b/s/Hz"
           />
-          <Readout label="Sum efficiency" value={pct(total / r.sum, 1)} />
+          <Readout
+            label={t('Eficiencia suma', 'Sum efficiency')}
+            value={pct(total / r.sum, 1)}
+          />
         </>
       }
       controls={
         <>
           <Segmented
-            label="Scheme"
+            label={t('Esquema', 'Scheme')}
             value={scheme}
             onChange={setScheme}
             options={[
-              { id: 'first1', name: 'SIC (user 1 first)' },
-              { id: 'first2', name: 'SIC (user 2 first)' },
-              { id: 'share', name: 'Time sharing' },
-              { id: 'split', name: 'Rate splitting' },
+              {
+                id: 'first1',
+                name: t('SIC (primero usuario 1)', 'SIC (user 1 first)'),
+              },
+              {
+                id: 'first2',
+                name: t('SIC (primero usuario 2)', 'SIC (user 2 first)'),
+              },
+              { id: 'share', name: t('Tiempo compartido', 'Time sharing') },
+              { id: 'split', name: t('División de tasa', 'Rate splitting') },
               { id: 'fdma', name: 'FDMA' },
-              { id: 'noise', name: 'Treat as noise' },
+              {
+                id: 'noise',
+                name: t('Interferencia como ruido', 'Treat as noise'),
+              },
             ]}
           />
           <Slider
-            label="User 1 SNR"
+            label={t('SNR del usuario 1', 'User 1 SNR')}
             value={p1}
             min={-10}
             max={30}
@@ -116,7 +137,7 @@ export function UplinkFigure() {
             onChange={setP1}
           />
           <Slider
-            label="User 2 SNR"
+            label={t('SNR del usuario 2', 'User 2 SNR')}
             value={p2}
             min={-10}
             max={30}
@@ -139,7 +160,10 @@ export function UplinkFigure() {
       }
     >
       <Chart
-        title="Uplink capacity region of two users"
+        title={t(
+          'Región de capacidad del enlace ascendente para dos usuarios',
+          'Uplink capacity region of two users',
+        )}
         height={380}
         parametric
         x={{ min: 0, max, label: '$R_1$, b/s/Hz' }}
@@ -179,6 +203,7 @@ export function UplinkFigure() {
 }
 
 export function SicOrderFigure() {
+  const { t } = useLocale()
   const [order, setOrder] = useState<'strong' | 'weak'>('strong')
   const [gap, setGap] = useState(8)
   const db = [18, 18 - gap, 18 - 2 * gap]
@@ -190,35 +215,45 @@ export function SicOrderFigure() {
   const max = Math.max(...alone)
   return (
     <Figure
-      title="Three-user SIC decoding order"
+      title={t(
+        'Orden de decodificación SIC con tres usuarios',
+        'Three-user SIC decoding order',
+      )}
       readouts={
         <>
-          <Readout label="Sum rate" value={fix(sum(rates), 3)} unit="b/s/Hz" />
           <Readout
-            label="Weakest user"
-            value={pct(rateOf(2) / (alone[2] ?? 1), 1)}
-            unit="of solo"
+            label={t('Tasa suma', 'Sum rate')}
+            value={fix(sum(rates), 3)}
+            unit="b/s/Hz"
           />
           <Readout
-            label="Strongest user"
+            label={t('Usuario más débil', 'Weakest user')}
+            value={pct(rateOf(2) / (alone[2] ?? 1), 1)}
+            unit={t('de su tasa individual', 'of solo')}
+          />
+          <Readout
+            label={t('Usuario más fuerte', 'Strongest user')}
             value={pct(rateOf(0) / (alone[0] ?? 1), 1)}
-            unit="of solo"
+            unit={t('de su tasa individual', 'of solo')}
           />
         </>
       }
       controls={
         <>
           <Segmented
-            label="Decode first"
+            label={t('Decodificar primero', 'Decode first')}
             value={order}
             onChange={setOrder}
             options={[
-              { id: 'strong', name: 'Strongest first' },
-              { id: 'weak', name: 'Weakest first' },
+              {
+                id: 'strong',
+                name: t('Más fuerte primero', 'Strongest first'),
+              },
+              { id: 'weak', name: t('Más débil primero', 'Weakest first') },
             ]}
           />
           <Slider
-            label="SNR step between users"
+            label={t('Salto de SNR entre usuarios', 'SNR step between users')}
             value={gap}
             min={0}
             max={12}
@@ -231,16 +266,20 @@ export function SicOrderFigure() {
     >
       <Bars
         max={max}
-        labelWidth="8.4rem"
+        labelWidth={t('9.4rem', '8.4rem')}
         rows={[0, 1, 2].map((i) => ({
-          label: `User ${i + 1}, ${fix(db[i] ?? 0, 0)} dB`,
+          label: `${t('Usuario', 'User')} ${i + 1}, ${fix(db[i] ?? 0, 0)} dB`,
           segments: [
-            { value: rateOf(i), tone: 'rate' as const, name: 'rate' },
+            {
+              value: rateOf(i),
+              tone: 'rate' as const,
+              name: t('tasa', 'rate'),
+            },
             {
               value: (alone[i] ?? 0) - rateOf(i),
               tone: 'loss' as const,
               faint: true,
-              name: 'interference loss',
+              name: t('pérdida por interferencia', 'interference loss'),
             },
           ],
           value: fix(rateOf(i), 2),
@@ -248,10 +287,12 @@ export function SicOrderFigure() {
       />
       <p className="mt-3 flex flex-wrap gap-x-5 text-[0.9rem]">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-rate" /> rate (b/s/Hz)
+          <span className="size-3 rounded-sm bg-rate" />{' '}
+          {t('tasa (b/s/Hz)', 'rate (b/s/Hz)')}
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-loss/40" /> interference loss
+          <span className="size-3 rounded-sm bg-loss/40" />{' '}
+          {t('pérdida por interferencia', 'interference loss')}
         </span>
       </p>
     </Figure>
@@ -259,12 +300,16 @@ export function SicOrderFigure() {
 }
 
 export function CdmaFigure() {
+  const { t } = useLocale()
   const [k, setK] = useState(8)
   const [snrDb, setSnrDb] = useState(5)
   const snr = fromDb(snrDb)
   return (
     <Figure
-      title="Uplink sum rate with $K$ equal users"
+      title={t(
+        'Tasa suma en enlace ascendente con $K$ usuarios iguales',
+        'Uplink sum rate with $K$ equal users',
+      )}
       readouts={
         <>
           <Readout
@@ -274,13 +319,16 @@ export function CdmaFigure() {
             tone="rate"
           />
           <Readout
-            label="Treat as noise"
+            label={t('Interferencia como ruido', 'Treat as noise')}
             value={fix(cdmaSum(snr, k), 2)}
             unit="b/s/Hz"
             tone="loss"
           />
           <Readout
-            label="Large-$K$ limit ($\log_2 e$)"
+            label={t(
+              'Límite para $K$ grande ($\\log_2 e$)',
+              'Large-$K$ limit ($\\log_2 e$)',
+            )}
             value="1.44"
             unit="b/s/Hz"
           />
@@ -289,7 +337,7 @@ export function CdmaFigure() {
       controls={
         <>
           <Slider
-            label="Users $K$"
+            label={t('Usuarios $K$', 'Users $K$')}
             value={k}
             min={1}
             max={40}
@@ -298,7 +346,7 @@ export function CdmaFigure() {
             onChange={setK}
           />
           <Slider
-            label="Per-user SNR"
+            label={t('SNR por usuario', 'Per-user SNR')}
             value={snrDb}
             min={-15}
             max={15}
@@ -310,12 +358,15 @@ export function CdmaFigure() {
       }
     >
       <Chart
-        title="Sum rate against number of users"
+        title={t(
+          'Tasa suma frente al número de usuarios',
+          'Sum rate against number of users',
+        )}
         height={290}
         x={{
           min: 1,
           max: 40,
-          label: 'Users $K$',
+          label: t('Usuarios $K$', 'Users $K$'),
           ticks: [1, 10, 20, 30, 40],
           discrete: true,
         }}
@@ -332,7 +383,7 @@ export function CdmaFigure() {
             points: curve((n) => sicSum(snr, n), 1, 40, 40),
           },
           {
-            name: 'Treat as noise (CDMA)',
+            name: t('Interferencia como ruido (CDMA)', 'Treat as noise (CDMA)'),
             tone: 'loss',
             points: curve((n) => cdmaSum(snr, n), 1, 40, 40),
           },
@@ -345,6 +396,7 @@ export function CdmaFigure() {
 }
 
 export function DownlinkFigure() {
+  const { t } = useLocale()
   const [g1Db, setG1] = useState(20)
   const [g2Db, setG2] = useState(0)
   const [alpha, setAlpha] = useState(0.1)
@@ -356,34 +408,37 @@ export function DownlinkFigure() {
     const x = downlinkSuperposition(strong, weak, a ** 3)
     return [x.r1, x.r2]
   })
-  const fdma = linspace(0, 1, 61).map((t): Point => {
-    const x = downlinkFdmaBest(strong, weak, t * awgn(weak))
+  const fdma = linspace(0, 1, 61).map((v): Point => {
+    const x = downlinkFdmaBest(strong, weak, v * awgn(weak))
     return [x.r1, x.r2]
   })
   return (
     <Figure
-      title="Two-user downlink capacity region"
+      title={t(
+        'Región de capacidad del enlace descendente (2 usuarios)',
+        'Two-user downlink capacity region',
+      )}
       readouts={
         <>
           <Readout
-            label="Strong user"
+            label={t('Usuario fuerte', 'Strong user')}
             value={fix(p.r1, 2)}
             unit="b/s/Hz"
             tone="rate"
           />
           <Readout
-            label="Weak user"
+            label={t('Usuario débil', 'Weak user')}
             value={fix(p.r2, 2)}
             unit="b/s/Hz"
             tone="peer"
           />
           <Readout
-            label="Weak user"
+            label={t('Usuario débil', 'Weak user')}
             value={pct(p.r2 / awgn(weak))}
-            unit="of solo"
+            unit={t('de su tasa individual', 'of solo')}
           />
           <Readout
-            label="Strong user (best FDMA)"
+            label={t('Usuario fuerte (mejor FDMA)', 'Strong user (best FDMA)')}
             value={fix(f.r1, 2)}
             unit="b/s/Hz"
           />
@@ -392,7 +447,10 @@ export function DownlinkFigure() {
       controls={
         <>
           <Slider
-            label="Strong-user power $\alpha$"
+            label={t(
+              'Potencia usuario fuerte $\\alpha$',
+              'Strong-user power $\\alpha$',
+            )}
             value={alpha}
             min={0}
             max={1}
@@ -401,7 +459,7 @@ export function DownlinkFigure() {
             onChange={setAlpha}
           />
           <Slider
-            label="User 1 SNR"
+            label={t('SNR del usuario 1', 'User 1 SNR')}
             value={g1Db}
             min={-5}
             max={40}
@@ -410,7 +468,7 @@ export function DownlinkFigure() {
             onChange={setG1}
           />
           <Slider
-            label="User 2 SNR"
+            label={t('SNR del usuario 2', 'User 2 SNR')}
             value={g2Db}
             min={-5}
             max={40}
@@ -420,20 +478,43 @@ export function DownlinkFigure() {
           />
         </>
       }
-      note="SNRs assume full base-station power; the higher-SNR user is labeled strong."
+      note={t(
+        'Las SNR suponen toda la potencia de la estación base; el usuario con mayor SNR se etiqueta como fuerte.',
+        'SNRs assume full base-station power; the higher-SNR user is labeled strong.',
+      )}
     >
       <Chart
-        title="Downlink rate regions"
+        title={t(
+          'Regiones de tasa del enlace descendente',
+          'Downlink rate regions',
+        )}
         height={360}
         parametric
         legend
-        x={{ min: 0, max: awgn(strong) * 1.08, label: 'Strong user, b/s/Hz' }}
-        y={{ min: 0, max: awgn(weak) * 1.12, label: 'Weak user, b/s/Hz' }}
+        x={{
+          min: 0,
+          max: awgn(strong) * 1.08,
+          label: t('Usuario fuerte, b/s/Hz', 'Strong user, b/s/Hz'),
+        }}
+        y={{
+          min: 0,
+          max: awgn(weak) * 1.12,
+          label: t('Usuario débil, b/s/Hz', 'Weak user, b/s/Hz'),
+        }}
         series={[
-          { name: 'Superposition with SIC', tone: 'rate', points: noma },
-          { name: 'Best FDMA', tone: 'ink', dash: true, points: fdma },
           {
-            name: 'Time sharing',
+            name: t('Superposición con SIC', 'Superposition with SIC'),
+            tone: 'rate',
+            points: noma,
+          },
+          {
+            name: t('Mejor FDMA', 'Best FDMA'),
+            tone: 'ink',
+            dash: true,
+            points: fdma,
+          },
+          {
+            name: t('Tiempo compartido', 'Time sharing'),
             tone: 'soft',
             thin: true,
             points: [
@@ -465,6 +546,7 @@ const QUADRANTS = [
 ] as const
 
 export function CloudFigure() {
+  const { t } = useLocale()
   const [alpha, setAlpha] = useState(0.15)
   const [nearDb, setNear] = useState(22)
   const [farDb, setFar] = useState(8)
@@ -537,21 +619,24 @@ export function CloudFigure() {
   const far = (snr: number) => awgn(((1 - alpha) * snr) / (1 + alpha * snr))
   return (
     <Figure
-      title="Superposed QPSK constellations"
+      title={t(
+        'Constelaciones QPSK superpuestas',
+        'Superposed QPSK constellations',
+      )}
       readouts={
         <>
           <Readout
-            label="Weak at edge"
+            label={t('Débil en el borde', 'Weak at edge')}
             value={fix(far(fromDb(farDb)), 2)}
             unit="b/s/Hz"
           />
           <Readout
-            label="Weak at near user"
+            label={t('Débil en el usuario cercano', 'Weak at near user')}
             value={fix(far(fromDb(nearDb)), 2)}
             unit="b/s/Hz"
           />
           <Readout
-            label="Strong after SIC"
+            label={t('Fuerte tras SIC', 'Strong after SIC')}
             value={fix(awgn(alpha * fromDb(nearDb)), 2)}
             unit="b/s/Hz"
           />
@@ -560,7 +645,10 @@ export function CloudFigure() {
       controls={
         <>
           <Slider
-            label="Strong-user power $\alpha$"
+            label={t(
+              'Potencia usuario fuerte $\\alpha$',
+              'Strong-user power $\\alpha$',
+            )}
             value={alpha}
             min={0}
             max={0.4}
@@ -569,7 +657,7 @@ export function CloudFigure() {
             onChange={setAlpha}
           />
           <Slider
-            label="Strong-user SNR"
+            label={t('SNR usuario fuerte', 'Strong-user SNR')}
             value={nearDb}
             min={10}
             max={35}
@@ -581,7 +669,7 @@ export function CloudFigure() {
             }}
           />
           <Slider
-            label="Weak-user SNR"
+            label={t('SNR usuario débil', 'Weak-user SNR')}
             value={farDb}
             min={0}
             max={20}
@@ -594,12 +682,18 @@ export function CloudFigure() {
           />
         </>
       }
-      note="Quadrant carries the weak user's bits; color marks the strong user's sub-point. Readouts show Gaussian-code limits, which can exceed 2 bits."
+      note={t(
+        'El cuadrante lleva los bits del usuario débil; el color marca el subpunto del usuario fuerte. Los valores muestran límites de códigos gaussianos, que pueden superar 2 bits.',
+        "Quadrant carries the weak user's bits; color marks the strong user's sub-point. Readouts show Gaussian-code limits, which can exceed 2 bits.",
+      )}
     >
       <div ref={ref}>
         <svg
           role="img"
-          aria-label="Received constellation at the strong and at the weak user"
+          aria-label={t(
+            'Constelación recibida en el usuario fuerte y en el débil',
+            'Received constellation at the strong and at the weak user',
+          )}
           width={width}
           height={stacked ? 2 * panel + 60 : panel + 26}
           className="chart block max-w-full"
@@ -607,7 +701,7 @@ export function CloudFigure() {
           <g
             transform={`translate(${stacked ? (width - panel) / 2 : (width - 2 * panel - 24) / 2} 0)`}
           >
-            {draw(nearDb, 3, 'at the strong user')}
+            {draw(nearDb, 3, t('en el usuario fuerte', 'at the strong user'))}
           </g>
           <g
             transform={
@@ -616,7 +710,7 @@ export function CloudFigure() {
                 : `translate(${(width + 24) / 2} 0)`
             }
           >
-            {draw(farDb, 9, 'at the weak user')}
+            {draw(farDb, 9, t('en el usuario débil', 'at the weak user'))}
           </g>
         </svg>
       </div>
@@ -627,6 +721,7 @@ export function CloudFigure() {
 const USER_COUNTS = [1, 2, 4, 8, 16, 32] as const
 
 export function SumCapacityFigure() {
+  const { t } = useLocale()
   const [snrDb, setSnrDb] = useState(0)
   const [logK, setLogK] = useState(4)
   const snr = fromDb(snrDb)
@@ -643,17 +738,20 @@ export function SumCapacityFigure() {
   const top = Math.max(...data.best.map((p) => p[1])) * 1.12
   return (
     <Figure
-      title="Multiuser uplink sum capacity"
+      title={t(
+        'Capacidad suma en enlace ascendente multiusuario',
+        'Multiuser uplink sum capacity',
+      )}
       readouts={
         <>
           <Readout
-            label="Best user (CSIT)"
+            label={t('Mejor usuario (CSIT)', 'Best user (CSIT)')}
             value={fix(best, 2)}
             unit="b/s/Hz"
             tone="power"
           />
           <Readout
-            label="All users (no CSIT)"
+            label={t('Todos los usuarios (sin CSIT)', 'All users (no CSIT)')}
             value={fix(all, 2)}
             unit="b/s/Hz"
             tone="rate"
@@ -670,7 +768,7 @@ export function SumCapacityFigure() {
       controls={
         <>
           <Slider
-            label="Users $K$"
+            label={t('Usuarios $K$', 'Users $K$')}
             value={logK}
             min={0}
             max={5}
@@ -679,7 +777,7 @@ export function SumCapacityFigure() {
             onChange={setLogK}
           />
           <Slider
-            label="Total mean SNR ($KP/N_0$)"
+            label={t('SNR media total ($KP/N_0$)', 'Total mean SNR ($KP/N_0$)')}
             value={snrDb}
             min={-10}
             max={20}
@@ -691,20 +789,27 @@ export function SumCapacityFigure() {
       }
     >
       <Chart
-        title="Sum capacity against number of users"
+        title={t(
+          'Capacidad suma frente al número de usuarios',
+          'Sum capacity against number of users',
+        )}
         x={{
           min: 0,
           max: 5,
-          label: 'Users $K$',
+          label: t('Usuarios $K$', 'Users $K$'),
           discrete: true,
           ticks: [0, 1, 2, 3, 4, 5],
           format: (v) => String(2 ** v),
         }}
-        y={{ min: 0, max: top, label: 'Sum rate, b/s/Hz' }}
+        y={{
+          min: 0,
+          max: top,
+          label: t('Tasa suma, b/s/Hz', 'Sum rate, b/s/Hz'),
+        }}
         readX={(v) => `K = ${Math.round(2 ** v)}`}
         series={[
           {
-            name: 'Best user (CSIT)',
+            name: t('Mejor usuario (CSIT)', 'Best user (CSIT)'),
             tone: 'power',
             points: data.best.map(([x, y]): Point => [Math.log2(x), y]),
           },
@@ -715,7 +820,7 @@ export function SumCapacityFigure() {
             points: USER_COUNTS.map((n): Point => [Math.log2(n), awgn(snr)]),
           },
           {
-            name: 'All users (no CSIT)',
+            name: t('Todos los usuarios (sin CSIT)', 'All users (no CSIT)'),
             tone: 'rate',
             points: data.all.map(([x, y]): Point => [Math.log2(x), y]),
           },
@@ -736,10 +841,14 @@ export function SumCapacityFigure() {
 }
 
 export function BestUserFigure() {
+  const { t } = useLocale()
   const [k, setK] = useState(8)
   return (
     <Figure
-      title="Best of $K$ Rayleigh users"
+      title={t(
+        'El mejor de $K$ usuarios Rayleigh',
+        'Best of $K$ Rayleigh users',
+      )}
       readouts={
         <>
           <Readout
@@ -748,7 +857,7 @@ export function BestUserFigure() {
             tone="rate"
           />
           <Readout
-            label="Mean gain"
+            label={t('Ganancia media', 'Mean gain')}
             value={fix(toDb(harmonic(k)), 1)}
             unit="dB"
           />
@@ -761,7 +870,7 @@ export function BestUserFigure() {
       }
       controls={
         <Slider
-          label="Users $K$"
+          label={t('Usuarios $K$', 'Users $K$')}
           value={k}
           min={1}
           max={64}
@@ -772,18 +881,25 @@ export function BestUserFigure() {
       }
     >
       <Chart
-        title="Density of the largest of K exponential energies"
+        title={t(
+          'Densidad de la mayor de K energías exponenciales',
+          'Density of the largest of K exponential energies',
+        )}
         height={270}
-        x={{ min: 0, max: 10, label: 'Channel energy' }}
-        y={{ min: 0, max: 1, label: 'Probability density' }}
+        x={{ min: 0, max: 10, label: t('Energía del canal', 'Channel energy') }}
+        y={{
+          min: 0,
+          max: 1,
+          label: t('Densidad de probabilidad', 'Probability density'),
+        }}
         series={[
           {
-            name: 'Best user',
+            name: t('Mejor usuario', 'Best user'),
             tone: 'rate',
             points: curve((x) => selectionPdf(x, k), 0, 10, 201),
           },
           {
-            name: 'Any one user',
+            name: t('Un usuario cualquiera', 'Any one user'),
             tone: 'soft',
             dash: true,
             points: curve((x) => selectionPdf(x, 1), 0, 10, 101),
@@ -791,7 +907,11 @@ export function BestUserFigure() {
         ]}
         marks={[]}
         verticals={[
-          { at: harmonic(k), label: 'mean of the best', labelY: 0.1 },
+          {
+            at: harmonic(k),
+            label: t('media del mejor', 'mean of the best'),
+            labelY: 0.1,
+          },
         ]}
       />
     </Figure>
@@ -799,18 +919,26 @@ export function BestUserFigure() {
 }
 
 export function OnOffFigure() {
+  const { t } = useLocale()
   const [on, setOn] = useState(0.2)
   const [k, setK] = useState(5)
   const [snrDb, setSnrDb] = useState(3)
   const r = onOff(fromDb(snrDb), k, on)
   return (
     <Figure
-      title="ON/OFF multiuser scheduling"
+      title={t(
+        'Planificación multiusuario ON/OFF',
+        'ON/OFF multiuser scheduling',
+      )}
       readouts={
         <>
-          <Readout label="Active time" value={pct(r.active, 1)} tone="rate" />
           <Readout
-            label="Opportunistic"
+            label={t('Tiempo activo', 'Active time')}
+            value={pct(r.active, 1)}
+            tone="rate"
+          />
+          <Readout
+            label={t('Oportunista', 'Opportunistic')}
             value={fix(r.best, 3)}
             unit="b/s/Hz"
             tone="power"
@@ -826,7 +954,7 @@ export function OnOffFigure() {
       controls={
         <>
           <Slider
-            label="ON probability $p$"
+            label={t('Probabilidad ON $p$', 'ON probability $p$')}
             value={on}
             min={0.05}
             max={0.95}
@@ -835,7 +963,7 @@ export function OnOffFigure() {
             onChange={setOn}
           />
           <Slider
-            label="Users $K$"
+            label={t('Usuarios $K$', 'Users $K$')}
             value={k}
             min={1}
             max={40}
@@ -844,7 +972,7 @@ export function OnOffFigure() {
             onChange={setK}
           />
           <Slider
-            label="Total mean SNR"
+            label={t('SNR media total', 'Total mean SNR')}
             value={snrDb}
             min={-10}
             max={20}
@@ -856,26 +984,29 @@ export function OnOffFigure() {
       }
     >
       <Chart
-        title="Share of time that some user is ON"
+        title={t(
+          'Fracción del tiempo en que algún usuario está ON',
+          'Share of time that some user is ON',
+        )}
         height={270}
         x={{
           min: 1,
           max: 40,
-          label: 'Users $K$',
+          label: t('Usuarios $K$', 'Users $K$'),
           ticks: [1, 10, 20, 30, 40],
           discrete: true,
         }}
         y={{
           min: 0,
           max: 1,
-          label: 'Degrees of freedom in use',
+          label: t('Grados de libertad en uso', 'Degrees of freedom in use'),
           format: (v) => pct(v),
         }}
         readX={(v) => `K = ${Math.round(v)}`}
         readY={(v) => pct(v, 1)}
         series={[
           {
-            name: 'Opportunistic, $1-(1-p)^K$',
+            name: t('Oportunista, $1-(1-p)^K$', 'Opportunistic, $1-(1-p)^K$'),
             tone: 'power',
             points: curve((n) => 1 - (1 - on) ** n, 1, 40, 40),
           },
@@ -892,16 +1023,19 @@ export function OnOffFigure() {
   )
 }
 
-const POLICIES: ReadonlyArray<{ id: Scheduler; name: string }> = [
-  { id: 'round-robin', name: 'Round-robin' },
-  { id: 'max-rate', name: 'Max rate' },
-  { id: 'proportional', name: 'Proportional fair' },
-]
-
 export function SchedulerFigure() {
+  const { t } = useLocale()
   const [policy, setPolicy] = useState<Scheduler>('proportional')
   const [gap, setGap] = useState(8)
   const [seed, setSeed] = useState(2)
+  const policies: ReadonlyArray<{ id: Scheduler; name: string }> = [
+    { id: 'round-robin', name: t('Por turnos', 'Round-robin') },
+    { id: 'max-rate', name: t('Tasa máxima', 'Max rate') },
+    {
+      id: 'proportional',
+      name: t('Proporcionalmente justa', 'Proportional fair'),
+    },
+  ]
   const means = [fromDb(12), fromDb(12 - gap)]
   const slots = 1200
   const run = useMemo(
@@ -914,21 +1048,24 @@ export function SchedulerFigure() {
   const top = Math.max(1, ...run.rates) * 1.05
   return (
     <Figure
-      title="Two-user fading scheduler"
+      title={t(
+        'Planificador con desvanecimiento para dos usuarios',
+        'Two-user fading scheduler',
+      )}
       readouts={
         <>
           <Readout
-            label="Sum rate"
+            label={t('Tasa suma', 'Sum rate')}
             value={fix(sum(run.rates), 2)}
             unit="b/s/Hz"
           />
           <Readout
-            label="User 1 airtime"
+            label={t('Tiempo del usuario 1', 'User 1 airtime')}
             value={pct(run.airtime[0] ?? 0)}
             tone="rate"
           />
           <Readout
-            label="User 2 airtime"
+            label={t('Tiempo del usuario 2', 'User 2 airtime')}
             value={pct(run.airtime[1] ?? 0)}
             tone="peer"
           />
@@ -937,13 +1074,13 @@ export function SchedulerFigure() {
       controls={
         <>
           <Segmented
-            label="Scheduler"
+            label={t('Planificador', 'Scheduler')}
             value={policy}
             onChange={setPolicy}
-            options={POLICIES}
+            options={policies}
           />
           <Slider
-            label="User 2 SNR gap"
+            label={t('Brecha de SNR del usuario 2', 'User 2 SNR gap')}
             value={gap}
             min={0}
             max={18}
@@ -957,21 +1094,32 @@ export function SchedulerFigure() {
                 setSeed(seed + 1)
               }}
             >
-              Resample
+              {t('Remuestrear', 'Resample')}
             </Button>
           </div>
         </>
       }
-      note="1200 simulated slots at constant power (240 shown); bottom strip marks the scheduled user."
+      note={t(
+        '1200 ranuras simuladas a potencia constante (se muestran 240); la franja inferior marca el usuario atendido.',
+        '1200 simulated slots at constant power (240 shown); bottom strip marks the scheduled user.',
+      )}
     >
       <Chart
-        title="SNR of two fading users over time and the user served"
-        x={{ min: 0, max: shown - 1, label: 'Slot', discrete: true }}
+        title={t(
+          'SNR de dos usuarios con desvanecimiento en el tiempo y usuario atendido',
+          'SNR of two fading users over time and the user served',
+        )}
+        x={{
+          min: 0,
+          max: shown - 1,
+          label: t('Ranura', 'Slot'),
+          discrete: true,
+        }}
         y={{ min: -20, max: 25, label: 'SNR, dB' }}
-        readX={(v) => `slot ${Math.round(v)}`}
+        readX={(v) => `${t('ranura', 'slot')} ${Math.round(v)}`}
         readY={(v) => `${fix(v, 1)} dB`}
         series={means.map((_, u) => ({
-          name: `User ${u + 1}`,
+          name: `${t('Usuario', 'User')} ${u + 1}`,
           tone: tones[u] ?? 'rate',
           dash: u === 1,
           points: Array.from(
@@ -1000,13 +1148,16 @@ export function SchedulerFigure() {
       />
       <div className="mt-5">
         <p className="mb-2 text-[0.92rem] text-soft">
-          Average rate over the run, b/s/Hz
+          {t(
+            'Tasa media en la simulación, b/s/Hz',
+            'Average rate over the run, b/s/Hz',
+          )}
         </p>
         <Bars
           max={top}
-          labelWidth="4.5rem"
+          labelWidth={t('5.5rem', '4.5rem')}
           rows={run.rates.map((r, u) => ({
-            label: `User ${u + 1}`,
+            label: `${t('Usuario', 'User')} ${u + 1}`,
             segments: [{ value: r, tone: tones[u] ?? 'rate' }],
             value: fix(r, 2),
           }))}

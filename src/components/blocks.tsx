@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { useLocale } from '@/lib/locale-context.ts'
 import { Eq, T } from './Tex.tsx'
 
 /** A result worth remembering, with the condition it needs. */
@@ -63,10 +64,11 @@ export function Derivation({
 
 /** Something people lose marks on. */
 export function Slip({ children }: { readonly children: string }) {
+  const { t } = useLocale()
   return (
     <div className="my-6 rounded-lg border border-loss/50 bg-loss-wash/60 px-4 py-3 sm:px-5">
       <p className="text-[0.92rem] font-semibold text-loss-ink">
-        Common mistake
+        {t('Error frecuente', 'Common mistake')}
       </p>
       <p>
         <T>{children}</T>
@@ -90,11 +92,16 @@ export function Ask({
   /** Written with the right one first. Shown in a fixed rotation. */
   readonly options: ReadonlyArray<AskOption>
 }) {
-  const turn = question.length % written.length
-  const options = [...written.slice(turn), ...written.slice(0, turn)]
+  const { t } = useLocale()
+  const [turn] = useState(() => question.length % written.length)
+  const indexed = written.map((option, originalIndex) => ({
+    option,
+    originalIndex,
+  }))
+  const options = [...indexed.slice(turn), ...indexed.slice(0, turn)]
   const [picked, setPicked] = useState<number | null>(null)
   const id = useId()
-  const reply = picked === null ? undefined : options[picked]
+  const reply = picked === null ? undefined : written[picked]
   return (
     <div
       role="group"
@@ -105,8 +112,8 @@ export function Ask({
         <T>{question}</T>
       </p>
       <div className="mt-3 flex flex-col gap-2">
-        {options.map((option, i) => {
-          const chosen = picked === i
+        {options.map(({ option, originalIndex }) => {
+          const chosen = picked === originalIndex
           const tone = !chosen
             ? 'border-line-strong bg-sheet hover:border-ink'
             : option.right === true
@@ -114,11 +121,11 @@ export function Ask({
               : 'border-loss bg-loss-wash'
           return (
             <button
-              key={option.text}
+              key={originalIndex}
               type="button"
               aria-pressed={chosen}
               onClick={() => {
-                setPicked(i)
+                setPicked(originalIndex)
               }}
               className={`rounded-md border px-3.5 py-2 text-left leading-snug ${tone}`}
             >
@@ -131,7 +138,7 @@ export function Ask({
         {reply === undefined ? null : (
           <p className="mt-3">
             <strong className="font-semibold">
-              {reply.right === true ? 'Correct. ' : 'No. '}
+              {reply.right === true ? t('Correcto. ', 'Correct. ') : 'No. '}
             </strong>
             <T>{reply.reply}</T>
           </p>

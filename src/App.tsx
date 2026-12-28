@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Shell } from '@/components/Shell.tsx'
+import { LocaleProvider } from '@/lib/locale.tsx'
 import { ChannelsPage } from '@/pages/ChannelsPage.tsx'
 import { CodingTheoremPage } from '@/pages/CodingTheoremPage.tsx'
 import { CompressionPage } from '@/pages/CompressionPage.tsx'
@@ -20,27 +21,29 @@ import { UplinkPage } from '@/pages/UplinkPage.tsx'
 
 function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<Shell />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/entropy" element={<EntropyPage />} />
-        <Route path="/compression" element={<CompressionPage />} />
-        <Route path="/channels" element={<ChannelsPage />} />
-        <Route path="/coding-theorem" element={<CodingTheoremPage />} />
-        <Route path="/gaussian" element={<GaussianPage />} />
-        <Route path="/parallel" element={<ParallelPage />} />
-        <Route path="/fading" element={<FadingPage />} />
-        <Route path="/diversity" element={<DiversityPage />} />
-        <Route path="/fast-fading" element={<FastFadingPage />} />
-        <Route path="/uplink" element={<UplinkPage />} />
-        <Route path="/downlink" element={<DownlinkPage />} />
-        <Route path="/many-users" element={<ManyUsersPage />} />
-        <Route path="/problems" element={<ProblemsPage />} />
-        <Route path="/problems/:id" element={<ProblemPage />} />
-        <Route path="/formulas" element={<FormulasPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <LocaleProvider>
+      <Routes>
+        <Route element={<Shell />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/entropy" element={<EntropyPage />} />
+          <Route path="/compression" element={<CompressionPage />} />
+          <Route path="/channels" element={<ChannelsPage />} />
+          <Route path="/coding-theorem" element={<CodingTheoremPage />} />
+          <Route path="/gaussian" element={<GaussianPage />} />
+          <Route path="/parallel" element={<ParallelPage />} />
+          <Route path="/fading" element={<FadingPage />} />
+          <Route path="/diversity" element={<DiversityPage />} />
+          <Route path="/fast-fading" element={<FastFadingPage />} />
+          <Route path="/uplink" element={<UplinkPage />} />
+          <Route path="/downlink" element={<DownlinkPage />} />
+          <Route path="/many-users" element={<ManyUsersPage />} />
+          <Route path="/problems" element={<ProblemsPage />} />
+          <Route path="/problems/:id" element={<ProblemPage />} />
+          <Route path="/formulas" element={<FormulasPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </LocaleProvider>
   )
 }
 

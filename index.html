@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <script>
@@ -10,18 +10,33 @@
           : matchMedia('(prefers-color-scheme: dark)').matches
             ? 'dark'
             : 'light'
+        var lang = new URLSearchParams(location.search).get('lang')
+        document.documentElement.lang = lang === 'en' ? 'en' : 'es'
       })()
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="Interactive lessons and problems on channel capacity, fading channels, and multiuser wireless systems."
+      content="Lecciones interactivas y problemas sobre capacidad de canal, desvanecimiento y sistemas inalámbricos multiusuario."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://up-to-capacity.elies.site/" />
     <meta property="og:title" content="Up to Capacity" />
     <meta
       property="og:description"
-      content="Twelve interactive lessons on channel capacity and wireless systems, from entropy to multiuser fading."
+      content="Shannon capacity, fading, MIMO, and multiuser channels"
+    />
+    <meta
+      property="og:image"
+      content="https://up-to-capacity.elies.site/og.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://up-to-capacity.elies.site/og.png"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link

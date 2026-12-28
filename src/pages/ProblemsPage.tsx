@@ -1,10 +1,12 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/controls.tsx'
 import { T } from '@/components/Tex.tsx'
 import type { Problem } from '@/content/problem-types.ts'
 import { PROBLEMS } from '@/content/problems.ts'
-import { PARTS, unitAt } from '@/content/units.ts'
+import { partsFor, unitAt } from '@/content/units.ts'
 import { makeRng } from '@/domain/rng.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useTitle } from '@/lib/use-title.ts'
 
 interface Draw {
@@ -38,6 +40,7 @@ function Row({
   readonly problem: Problem
   readonly set?: number
 }) {
+  const { locale } = useLocale()
   return (
     <li className="border-b border-line">
       <Link
@@ -46,14 +49,14 @@ function Row({
       >
         <span>
           <span className="font-semibold group-hover:underline">
-            {problem.title}
+            {problem.title[locale]}
           </span>
           <span className="block text-soft">
-            <T>{problem.summary}</T>
+            <T>{problem.summary[locale]}</T>
           </span>
         </span>
         <span className="hidden text-[0.95rem] text-soft sm:block">
-          {unitAt(problem.lesson)?.title}
+          {unitAt(problem.lesson, locale)?.title}
         </span>
       </Link>
     </li>
@@ -61,26 +64,40 @@ function Row({
 }
 
 export function ProblemsPage() {
-  useTitle('Problems')
+  const { locale, t } = useLocale()
+  const parts = partsFor(locale)
+  const title = t('Problemas', 'Problems')
+  useTitle(title)
   const [params, setParams] = useSearchParams()
   const scope = params.get('exam')
   const seed = Number(params.get('seed') ?? '1') || 1
   const start = (next: string) => {
-    setParams({
-      exam: next,
-      seed: String(1 + Math.floor(Math.random() * 99999)),
+    setParams((prev) => {
+      const updated = new URLSearchParams(prev)
+      updated.set('exam', next)
+      updated.set('seed', String(1 + Math.floor(Math.random() * 99999)))
+      return updated
     })
   }
   return (
     <div className="mx-auto max-w-[56rem] px-4 pt-10 sm:px-6">
-      <h1 className="text-[2rem] leading-tight sm:text-[2.5rem]">Problems</h1>
+      <h1 className="text-[2rem] leading-tight sm:text-[2.5rem]">{title}</h1>
       <p className="mt-4 max-w-[42rem] text-[1.15rem]">
-        {PROBLEMS.length} multi-part problems with hints, worked solutions, and
-        randomized parameters.
+        {t(
+          `${PROBLEMS.length} problemas por apartados con pistas, soluciones paso a paso y parámetros aleatorios.`,
+          `${PROBLEMS.length} multi-part problems with hints, worked solutions, and randomized parameters.`,
+        )}
       </p>
       <section className="mt-8 rounded-lg border border-line-strong bg-sheet px-4 py-4 sm:px-5">
-        <h2 className="text-[1.2rem]">Practice exam</h2>
-        <p className="mt-1">Four random problems with fresh numbers.</p>
+        <h2 className="text-[1.2rem]">
+          {t('Simulacro de examen', 'Practice exam')}
+        </h2>
+        <p className="mt-1">
+          {t(
+            'Cuatro problemas aleatorios con datos nuevos.',
+            'Four random problems with fresh numbers.',
+          )}
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             strong={scope === 'part1'}
@@ -88,7 +105,7 @@ export function ProblemsPage() {
               start('part1')
             }}
           >
-            Part 1 only
+            {t('Solo parte 1', 'Part 1 only')}
           </Button>
           <Button
             strong={scope === 'all'}
@@ -96,7 +113,7 @@ export function ProblemsPage() {
               start('all')
             }}
           >
-            All three parts
+            {t('Las tres partes', 'All three parts')}
           </Button>
         </div>
         {scope === null ? null : (
@@ -107,7 +124,7 @@ export function ProblemsPage() {
           </ol>
         )}
       </section>
-      {PARTS.map((part, i) => (
+      {parts.map((part, i) => (
         <section key={part.name} className="mt-12">
           <h2 className="border-b border-line-strong pb-2 text-[1.4rem]">
             {part.name}

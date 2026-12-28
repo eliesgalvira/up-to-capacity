@@ -8,6 +8,7 @@ import { T } from '@/components/Tex.tsx'
 import { clamp, fromDb } from '@/domain/math.ts'
 import { svd2, type Matrix2 } from '@/domain/mimo.ts'
 import { bestOnlyRate, uniformRate, waterfill } from '@/domain/waterfill.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useWidth } from '@/lib/use-width.ts'
 import { db, fix, pct } from '@/lib/format.ts'
 
@@ -23,6 +24,7 @@ export function Vessel({
   readonly level?: number
   readonly names: ReadonlyArray<string>
 }) {
+  const { t } = useLocale()
   const { ref, width } = useWidth()
   const h = 250
   const base = h - 28
@@ -35,7 +37,10 @@ export function Vessel({
     <div ref={ref}>
       <svg
         role="img"
-        aria-label="Power poured over channel floors"
+        aria-label={t(
+          'Potencia vertida sobre los fondos de canal',
+          'Power poured over channel floors',
+        )}
         width={width}
         height={h}
         className="chart block max-w-full"
@@ -66,7 +71,7 @@ export function Vessel({
                 textAnchor="middle"
                 className="label num"
               >
-                {p > 0 ? fix(p, 2) : 'dry'}
+                {p > 0 ? fix(p, 2) : t('seco', 'dry')}
               </text>
               <text x={i * w + w / 2 - 1} y={h - 8} textAnchor="middle">
                 {names[i]}
@@ -88,11 +93,12 @@ export function Vessel({
       </svg>
       <p className="mt-2 flex flex-wrap gap-x-5 text-[0.9rem]">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-power" /> allocated power
+          <span className="size-3 rounded-sm bg-power" />{' '}
+          {t('potencia asignada', 'allocated power')}
         </span>
         <span className="flex items-center gap-2">
           <span className="size-3 rounded-sm bg-line-strong" />{' '}
-          <T>{'floor ($1/g_i$)'}</T>
+          <T>{t('fondo ($1/g_i$)', 'floor ($1/g_i$)')}</T>
         </span>
       </p>
     </div>
@@ -108,6 +114,7 @@ const SETS = {
 } as const
 
 export function WaterfillFigure() {
+  const { t } = useLocale()
   const [set, setSet] = useState<keyof typeof SETS>('mixed')
   const [policy, setPolicy] = useState<Policy>('water')
   const [powerDb, setPowerDb] = useState(3)
@@ -127,38 +134,50 @@ export function WaterfillFigure() {
     policy === 'water' ? water.total : policy === 'uniform' ? uniform : best
   return (
     <Figure
-      title="Water-filling over four channels"
+      title={t(
+        'Llenado de agua en cuatro canales',
+        'Water-filling over four channels',
+      )}
       readouts={
         <>
           <Readout
-            label="Rate"
+            label={t('Tasa', 'Rate')}
             value={fix(rate, 3)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="power"
           />
           <Readout
-            label="Water-filling"
+            label={t('Llenado de agua', 'Water-filling')}
             value={fix(water.total, 3)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
           />
-          <Readout label="Efficiency" value={pct(rate / water.total, 1)} />
-          <Readout label="Water level $\nu$" value={fix(water.level, 3)} />
+          <Readout
+            label={t('Eficiencia', 'Efficiency')}
+            value={pct(rate / water.total, 1)}
+          />
+          <Readout
+            label={t('Nivel de agua $\\nu$', 'Water level $\\nu$')}
+            value={fix(water.level, 3)}
+          />
         </>
       }
       controls={
         <>
           <Segmented
-            label="Policy"
+            label={t('Política', 'Policy')}
             value={policy}
             onChange={setPolicy}
             options={[
-              { id: 'water', name: 'Water-filling' },
-              { id: 'uniform', name: 'Equal power' },
-              { id: 'best', name: 'Best channel only' },
+              { id: 'water', name: t('Llenado de agua', 'Water-filling') },
+              { id: 'uniform', name: t('Potencia igual', 'Equal power') },
+              {
+                id: 'best',
+                name: t('Solo el mejor canal', 'Best channel only'),
+              },
             ]}
           />
           <Segmented
-            label="Channel gains"
+            label={t('Ganancias de canal', 'Channel gains')}
             value={set}
             onChange={setSet}
             options={[
@@ -168,7 +187,7 @@ export function WaterfillFigure() {
             ]}
           />
           <Slider
-            label="Total power $P$"
+            label={t('Potencia total $P$', 'Total power $P$')}
             value={powerDb}
             min={-12}
             max={20}
@@ -182,25 +201,35 @@ export function WaterfillFigure() {
       <Vessel
         gains={gains}
         powers={powers}
-        names={gains.map((_, i) => `channel ${i + 1}`)}
+        names={gains.map((_, i) => t(`canal ${i + 1}`, `channel ${i + 1}`))}
         {...(policy === 'water' ? { level: water.level } : {})}
       />
       <div className="mt-5">
         <Chart
-          title="Share of the best rate reached by the simple policies"
+          title={t(
+            'Fracción de la mejor tasa alcanzada por las políticas simples',
+            'Share of the best rate reached by the simple policies',
+          )}
           height={230}
-          x={{ min: -12, max: 20, label: 'Total power, dB' }}
+          x={{
+            min: -12,
+            max: 20,
+            label: t('Potencia total, dB', 'Total power, dB'),
+          }}
           y={{
             min: 0.4,
             max: 1,
-            label: 'Fraction of water-filling rate',
+            label: t(
+              'Fracción del llenado de agua',
+              'Fraction of water-filling rate',
+            ),
             format: (v) => pct(v),
           }}
           readX={(v) => `${fix(v, 1)} dB`}
           readY={(v) => pct(v, 1)}
           series={[
             {
-              name: 'Equal power',
+              name: t('Potencia igual', 'Equal power'),
               tone: 'peer',
               points: curve(
                 (x) =>
@@ -211,7 +240,7 @@ export function WaterfillFigure() {
               ),
             },
             {
-              name: 'Best channel only',
+              name: t('Solo el mejor canal', 'Best channel only'),
               tone: 'loss',
               dash: true,
               points: curve(
@@ -231,6 +260,7 @@ export function WaterfillFigure() {
 }
 
 export function MimoFigure() {
+  const { t } = useLocale()
   const [h12, setH12] = useState(0.6)
   const [h21, setH21] = useState(-0.2)
   const [h22, setH22] = useState(0.9)
@@ -254,32 +284,35 @@ export function MimoFigure() {
   const tones = ['var(--rate)', 'var(--peer)']
   return (
     <Figure
-      title="$2\times 2$ MIMO singular values"
+      title={t(
+        'Valores singulares MIMO $2\\times 2$',
+        '$2\\times 2$ MIMO singular values',
+      )}
       readouts={
         <>
           <Readout
-            label="Singular values"
+            label={t('Valores singulares', 'Singular values')}
             value={`${fix(s[0])}, ${fix(s[1])}`}
           />
           <Readout
-            label="Stream 1 power"
+            label={t('Potencia flujo 1', 'Stream 1 power')}
             value={fix(water.powers[0] ?? 0)}
             tone="rate"
           />
           <Readout
-            label="Stream 2 power"
+            label={t('Potencia flujo 2', 'Stream 2 power')}
             value={fix(water.powers[1] ?? 0)}
             tone="peer"
           />
           <Readout
-            label="Capacity (CSIT)"
+            label={t('Capacidad (CSIT)', 'Capacity (CSIT)')}
             value={fix(water.total, 2)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
           />
           <Readout
-            label="Without CSIT"
+            label={t('Sin CSIT', 'Without CSIT')}
             value={fix(uniformRate(gains, fromDb(powerDb)), 2)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
           />
         </>
       }
@@ -313,7 +346,7 @@ export function MimoFigure() {
             onChange={setH22}
           />
           <Slider
-            label="Transmit SNR"
+            label={t('SNR de transmisión', 'Transmit SNR')}
             value={powerDb}
             min={-10}
             max={20}
@@ -323,21 +356,27 @@ export function MimoFigure() {
           />
         </>
       }
-      note="Real gains with $h_{11} = 1$ so the transformation fits in 2D."
+      note={t(
+        'Ganancias reales con $h_{11} = 1$ para que la transformación quepa en 2D.',
+        'Real gains with $h_{11} = 1$ so the transformation fits in 2D.',
+      )}
     >
       <div ref={ref}>
         <svg
           role="img"
-          aria-label="The channel turns the circle of transmit directions into an ellipse at the receiver"
+          aria-label={t(
+            'El canal convierte el círculo de direcciones de transmisión en una elipse en el receptor',
+            'The channel turns the circle of transmit directions into an ellipse at the receiver',
+          )}
           width={width}
           height={panel + 24}
           className="chart block max-w-full"
         >
           <text x={width / 4} y={14} textAnchor="middle">
-            transmitted
+            {t('transmitido', 'transmitted')}
           </text>
           <text x={(3 * width) / 4} y={14} textAnchor="middle">
-            received
+            {t('recibido', 'received')}
           </text>
           <g transform={`translate(${width / 4} ${24 + panel / 2})`}>
             <circle r={unit} fill="var(--tint)" stroke="var(--line-strong)" />
@@ -404,14 +443,19 @@ export function MimoFigure() {
         </svg>
       </div>
       <p className="mt-2 text-[0.92rem] text-soft">
-        Stream gains: {db(gains[0] ?? 0)} and{' '}
-        {(s[1] ?? 0) < 1e-3 ? '−∞ dB (rank 1)' : db(gains[1] ?? 0)}.
+        {t('Ganancias de flujo:', 'Stream gains:')} {db(gains[0] ?? 0)}{' '}
+        {t('y', 'and')}{' '}
+        {(s[1] ?? 0) < 1e-3
+          ? t('−∞ dB (rango 1)', '−∞ dB (rank 1)')
+          : db(gains[1] ?? 0)}
+        .
       </p>
     </Figure>
   )
 }
 
 export function DegreesFigure() {
+  const { t } = useLocale()
   const [k, setK] = useState(4)
   const [snrDb, setSnrDb] = useState(10)
   const snr = fromDb(snrDb)
@@ -419,27 +463,37 @@ export function DegreesFigure() {
   const limit = snr / Math.LN2
   return (
     <Figure
-      title="Equal power over $K$ parallel channels"
+      title={t(
+        'Potencia igual en $K$ canales paralelos',
+        'Equal power over $K$ parallel channels',
+      )}
       readouts={
         <>
           <Readout
-            label={k === 1 ? 'Rate (1 channel)' : `Rate (${k} channels)`}
+            label={
+              k === 1
+                ? t('Tasa (1 canal)', 'Rate (1 channel)')
+                : t(`Tasa (${k} canales)`, `Rate (${k} channels)`)
+            }
             value={fix(rate(k), 2)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
             tone="rate"
           />
-          <Readout label="Per-channel SNR" value={db(snr / k)} />
           <Readout
-            label="Wideband limit"
+            label={t('SNR por canal', 'Per-channel SNR')}
+            value={db(snr / k)}
+          />
+          <Readout
+            label={t('Límite banda ancha', 'Wideband limit')}
             value={fix(limit, 2)}
-            unit="bits/use"
+            unit={t('bits/uso', 'bits/use')}
           />
         </>
       }
       controls={
         <>
           <Slider
-            label="Channels $K$"
+            label={t('Canales $K$', 'Channels $K$')}
             value={k}
             min={1}
             max={32}
@@ -448,7 +502,7 @@ export function DegreesFigure() {
             onChange={setK}
           />
           <Slider
-            label="Total SNR"
+            label={t('SNR total', 'Total SNR')}
             value={snrDb}
             min={-10}
             max={15}
@@ -460,19 +514,30 @@ export function DegreesFigure() {
       }
     >
       <Chart
-        title="Rate against number of channels"
+        title={t(
+          'Tasa frente al número de canales',
+          'Rate against number of channels',
+        )}
         height={260}
         x={{
           min: 1,
           max: 32,
-          label: 'Channels $K$',
+          label: t('Canales $K$', 'Channels $K$'),
           discrete: true,
           ticks: [1, 8, 16, 24, 32],
         }}
-        y={{ min: 0, max: limit * 1.15, label: 'Total rate, bits/use' }}
+        y={{
+          min: 0,
+          max: limit * 1.15,
+          label: t('Tasa total, bits/uso', 'Total rate, bits/use'),
+        }}
         readX={(v) => `K = ${Math.round(v)}`}
         series={[
-          { name: 'Rate', tone: 'rate', points: curve(rate, 1, 32, 32) },
+          {
+            name: t('Tasa', 'Rate'),
+            tone: 'rate',
+            points: curve(rate, 1, 32, 32),
+          },
         ]}
         horizontals={[{ at: limit, label: '$SNR / ln 2$' }]}
         marks={[{ x: k, y: rate(k), tone: 'rate' }]}

@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { PARTS } from '@/content/units.ts'
+import { partsFor } from '@/content/units.ts'
 import { BlockErrorFigure } from '@/figures/channels.tsx'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 
 export function HomePage() {
+  const { locale, t } = useLocale()
+  const parts = partsFor(locale)
   useEffect(() => {
     document.title = 'Up to Capacity'
   }, [])
@@ -15,21 +18,23 @@ export function HomePage() {
             Up to Capacity
           </h1>
           <p className="mt-5 text-[1.25rem] leading-relaxed">
-            Twelve interactive lessons on channel capacity and wireless systems,
-            from single-symbol entropy to multiuser fading.
+            {t(
+              'Doce lecciones interactivas sobre capacidad de canal y sistemas inalámbricos, desde la entropía de un símbolo hasta el desvanecimiento multiusuario.',
+              'Twelve interactive lessons on channel capacity and wireless systems, from single-symbol entropy to multiuser fading.',
+            )}
           </p>
           <p className="mt-6 flex flex-wrap gap-3">
             <Link
               to="/entropy"
               className="rounded-md bg-ink px-4 py-2 font-semibold text-page"
             >
-              Start lesson 1
+              {t('Empezar lección 1', 'Start lesson 1')}
             </Link>
             <Link
               to="/problems"
               className="rounded-md border border-line-strong bg-sheet px-4 py-2 font-semibold hover:border-ink"
             >
-              Practice problems
+              {t('Problemas', 'Practice problems')}
             </Link>
           </p>
         </div>
@@ -38,7 +43,7 @@ export function HomePage() {
         </div>
       </div>
       <div className="mt-10 grid gap-x-12 gap-y-12 lg:grid-cols-3">
-        {PARTS.map((part) => (
+        {parts.map((part) => (
           <section key={part.name}>
             <h2 className="border-b border-line-strong pb-2 text-[1.3rem]">
               {part.name}

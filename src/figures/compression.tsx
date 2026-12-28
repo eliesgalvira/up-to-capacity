@@ -6,6 +6,7 @@ import { SvgText } from '@/components/SvgText.tsx'
 import { F, linspace } from '@/domain/math.ts'
 import { makeRng } from '@/domain/rng.ts'
 import { blockRate, kraftSum, typicalSet } from '@/domain/source.ts'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useWidth } from '@/lib/use-width.ts'
 import { fix, pct, prob } from '@/lib/format.ts'
 
@@ -33,6 +34,7 @@ function canonicalCode(
 const NAMES = ['A', 'B', 'C', 'D'] as const
 
 export function KraftFigure() {
+  const { t } = useLocale()
   const [lengths, setLengths] = useState<ReadonlyArray<number>>([1, 2, 3, 3])
   const { ref, width } = useWidth()
   const total = kraftSum(lengths)
@@ -48,15 +50,21 @@ export function KraftFigure() {
   }))
   return (
     <Figure
-      title="Kraft budget for four codewords"
+      title={t(
+        'Presupuesto de Kraft para cuatro palabras código',
+        'Kraft budget for four codewords',
+      )}
       readouts={
         <>
-          <Readout label="Kraft sum" value={fix(total, 4)} />
+          <Readout
+            label={t('Suma de Kraft', 'Kraft sum')}
+            value={fix(total, 4)}
+          />
           {NAMES.map((name, i) => (
             <Readout
               key={name}
-              label={`Code ${name}`}
-              value={codes?.[i] ?? 'none'}
+              label={t(`Código ${name}`, `Code ${name}`)}
+              value={codes?.[i] ?? t('ninguno', 'none')}
             />
           ))}
         </>
@@ -64,7 +72,7 @@ export function KraftFigure() {
       controls={NAMES.map((name, i) => (
         <Slider
           key={name}
-          label={`Length ${name}`}
+          label={t(`Longitud ${name}`, `Length ${name}`)}
           value={lengths[i] ?? 1}
           min={1}
           max={5}
@@ -79,7 +87,10 @@ export function KraftFigure() {
       <div ref={ref}>
         <svg
           role="img"
-          aria-label="Slices of the Kraft budget taken by each codeword"
+          aria-label={t(
+            'Fracciones del presupuesto de Kraft ocupadas por cada palabra código',
+            'Slices of the Kraft budget taken by each codeword',
+          )}
           width={width}
           height={104}
           className="chart block max-w-full"
@@ -126,7 +137,10 @@ export function KraftFigure() {
           </text>
           {total > 1 ? (
             <SvgText x={0} y={12} className="label">
-              Kraft sum exceeds 1 (no prefix code)
+              {t(
+                'Suma Kraft > 1 (sin código prefijo)',
+                'Kraft sum exceeds 1 (no prefix code)',
+              )}
             </SvgText>
           ) : null}
         </svg>
@@ -138,23 +152,31 @@ export function KraftFigure() {
 const BLOCKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 export function BlockCodingFigure() {
+  const { t } = useLocale()
   const [p, setP] = useState(0.1)
   const [n, setN] = useState(3)
   const h = F(p)
   const rate = blockRate(p, n)
   return (
     <Figure
-      title="Block Huffman coding"
+      title={t('Codificación Huffman por bloques', 'Block Huffman coding')}
       readouts={
         <>
           <Readout
-            label={`Rate ($N=${n}$)`}
+            label={t(`Tasa ($N=${n}$)`, `Rate ($N=${n}$)`)}
             value={fix(rate, 4)}
-            unit="bits/sym"
+            unit={t('bits/símbolo', 'bits/sym')}
             tone="rate"
           />
-          <Readout label="Entropy $H$" value={fix(h, 4)} unit="bits/sym" />
-          <Readout label="Codewords ($2^N$)" value={String(2 ** n)} />
+          <Readout
+            label={t('Entropía $H$', 'Entropy $H$')}
+            value={fix(h, 4)}
+            unit={t('bits/símbolo', 'bits/sym')}
+          />
+          <Readout
+            label={t('Palabras código ($2^N$)', 'Codewords ($2^N$)')}
+            value={String(2 ** n)}
+          />
         </>
       }
       controls={
@@ -169,7 +191,7 @@ export function BlockCodingFigure() {
             onChange={setP}
           />
           <Slider
-            label="Block length $N$"
+            label={t('Longitud de bloque $N$', 'Block length $N$')}
             value={n}
             min={1}
             max={10}
@@ -181,15 +203,18 @@ export function BlockCodingFigure() {
       }
     >
       <Chart
-        title="Bits per source symbol against block length"
+        title={t(
+          'Bits por símbolo de fuente frente a la longitud de bloque',
+          'Bits per source symbol against block length',
+        )}
         x={{
           min: 1,
           max: 10,
-          label: 'Block length $N$',
+          label: t('Longitud de bloque $N$', 'Block length $N$'),
           ticks: BLOCKS,
           discrete: true,
         }}
-        y={{ min: 0, max: 1.2, label: 'Bits/symbol' }}
+        y={{ min: 0, max: 1.2, label: t('Bits/símbolo', 'Bits/symbol') }}
         readX={(v) => `N = ${Math.round(v)}`}
         series={[
           {
@@ -198,7 +223,7 @@ export function BlockCodingFigure() {
             points: BLOCKS.map((b) => [b, blockRate(p, b)]),
           },
           {
-            name: 'Upper bound $H + 1/N$',
+            name: t('Cota superior $H + 1/N$', 'Upper bound $H + 1/N$'),
             tone: 'soft',
             dash: true,
             thin: true,
@@ -213,6 +238,7 @@ export function BlockCodingFigure() {
 }
 
 export function SphereHardeningFigure() {
+  const { t } = useLocale()
   const [logN, setLogN] = useState(2)
   const [seed, setSeed] = useState(1)
   const n = 2 ** logN
@@ -231,15 +257,24 @@ export function SphereHardeningFigure() {
     samples.filter((s) => Math.abs(s.radius - 1) < 0.1).length / samples.length
   return (
     <Figure
-      title="Sphere hardening of a noise vector"
+      title={t(
+        'Endurecimiento esférico de un vector de ruido',
+        'Sphere hardening of a noise vector',
+      )}
       readouts={
         <>
           <Readout
-            label="Within 10% of $\sqrt{N}\,\sigma$"
+            label={t(
+              'A menos del 10% de $\\sqrt{N}\\,\\sigma$',
+              'Within 10% of $\\sqrt{N}\\,\\sigma$',
+            )}
             value={pct(inside)}
           />
           <Readout
-            label="Relative spread ($\approx 1/\sqrt{2N}$)"
+            label={t(
+              'Dispersión relativa ($\\approx 1/\\sqrt{2N}$)',
+              'Relative spread ($\\approx 1/\\sqrt{2N}$)',
+            )}
             value={fix(1 / Math.sqrt(2 * n), 3)}
           />
         </>
@@ -247,7 +282,7 @@ export function SphereHardeningFigure() {
       controls={
         <>
           <Slider
-            label="Dimension $N$"
+            label={t('Dimensión $N$', 'Dimension $N$')}
             value={logN}
             min={0}
             max={10}
@@ -261,17 +296,23 @@ export function SphereHardeningFigure() {
                 setSeed(seed + 1)
               }}
             >
-              Resample
+              {t('Remuestrear', 'Resample')}
             </Button>
           </div>
         </>
       }
-      note="Radius shows $\|\mathbf w\|/(\sqrt{N}\,\sigma)$ for 160 random vectors; angles are arbitrary."
+      note={t(
+        'El radio muestra $\\|\\mathbf w\\|/(\\sqrt{N}\\,\\sigma)$ para 160 vectores aleatorios; los ángulos son arbitrarios.',
+        'Radius shows $\\|\\mathbf w\\|/(\\sqrt{N}\\,\\sigma)$ for 160 random vectors; angles are arbitrary.',
+      )}
     >
       <div ref={ref}>
         <svg
           role="img"
-          aria-label="Noise vectors gather on a sphere as N grows"
+          aria-label={t(
+            'Los vectores de ruido se concentran en una esfera al crecer N',
+            'Noise vectors gather on a sphere as N grows',
+          )}
           width={width}
           height={size}
           className="chart block max-w-full"
@@ -302,6 +343,7 @@ export function SphereHardeningFigure() {
 }
 
 export function TypicalSetFigure() {
+  const { t } = useLocale()
   const [p, setP] = useState(0.2)
   const [logN, setLogN] = useState(6)
   const [delta, setDelta] = useState(0.1)
@@ -314,19 +356,32 @@ export function TypicalSetFigure() {
   const hi = typical.at(-1)?.ones
   return (
     <Figure
-      title="Typical set of a binary source"
+      title={t(
+        'Conjunto típico de una fuente binaria',
+        'Typical set of a binary source',
+      )}
       readouts={
         <>
           <Readout
-            label="Typical set probability"
+            label={t(
+              'Probabilidad del conjunto típico',
+              'Typical set probability',
+            )}
             value={prob(set.probability)}
             tone="power"
           />
           <Readout
-            label="Typical count"
-            value={typical.length === 0 ? 'none' : `2^${fix(n * set.rate, 1)}`}
+            label={t('Secuencias típicas', 'Typical count')}
+            value={
+              typical.length === 0
+                ? t('ninguna', 'none')
+                : `2^${fix(n * set.rate, 1)}`
+            }
           />
-          <Readout label="Total sequences" value={`2^${n}`} />
+          <Readout
+            label={t('Secuencias totales', 'Total sequences')}
+            value={`2^${n}`}
+          />
           <Readout label="$N H(X)$" value={fix(n * h, 1)} unit="bits" />
         </>
       }
@@ -342,7 +397,7 @@ export function TypicalSetFigure() {
             onChange={setP}
           />
           <Slider
-            label="Sequence length $N$"
+            label={t('Longitud de secuencia $N$', 'Sequence length $N$')}
             value={logN}
             min={3}
             max={11}
@@ -351,7 +406,7 @@ export function TypicalSetFigure() {
             onChange={setLogN}
           />
           <Slider
-            label="Tolerance $\delta$"
+            label={t('Tolerancia $\\delta$', 'Tolerance $\\delta$')}
             value={delta}
             min={0.02}
             max={0.2}
@@ -363,12 +418,15 @@ export function TypicalSetFigure() {
       }
     >
       <Chart
-        title="Probability by fraction of ones"
-        x={{ min: 0, max: 1, label: 'Fraction of ones' }}
+        title={t(
+          'Probabilidad según la fracción de unos',
+          'Probability by fraction of ones',
+        )}
+        x={{ min: 0, max: 1, label: t('Fracción de unos', 'Fraction of ones') }}
         y={{
           min: 0,
           max: top,
-          label: 'Probability',
+          label: t('Probabilidad', 'Probability'),
           format: (v) => String(Number(v.toPrecision(2))),
         }}
         series={[]}
@@ -404,10 +462,12 @@ export function TypicalSetFigure() {
       />
       <p className="mt-2 flex flex-wrap gap-x-5 text-[0.9rem]">
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-power" /> typical
+          <span className="size-3 rounded-sm bg-power" />{' '}
+          {t('típica', 'typical')}
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-3 rounded-sm bg-line-strong" /> not typical
+          <span className="size-3 rounded-sm bg-line-strong" />{' '}
+          {t('no típica', 'not typical')}
         </span>
       </p>
     </Figure>

@@ -1,7 +1,9 @@
 import { useMemo, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { problemsFor } from '@/content/problems.ts'
-import { UNITS, unitAt } from '@/content/units.ts'
+import { unitAt, unitsFor } from '@/content/units.ts'
+import { LocalizedLink as Link } from '@/lib/locale.tsx'
+import { useLocale } from '@/lib/locale-context.ts'
 import { useTitle } from '@/lib/use-title.ts'
 import { StickyLessonNav, type TocItem } from './StickyLessonNav.tsx'
 import { T } from './Tex.tsx'
@@ -25,14 +27,17 @@ export function Lesson({
   readonly lead: string
   readonly sections: ReadonlyArray<LessonSection>
 }) {
+  const { locale, t } = useLocale()
   const pathname = useLocation().pathname.replace(/\/+$/, '')
-  const unit = unitAt(pathname) ?? UNITS[0]
-  const index = UNITS.findIndex((u) => u === unit)
-  const previous = UNITS[index - 1]
-  const next = UNITS[index + 1]
+  const units = unitsFor(locale)
+  const unit = unitAt(pathname, locale) ?? units[0]
+  const index = units.findIndex((u) => u === unit)
+  const previous = units[index - 1]
+  const next = units[index + 1]
   const problems = problemsFor(pathname)
   useTitle(unit?.title ?? '')
 
+  const problemsHeading = t('Problemas', 'Problems')
   const tocItems = useMemo<ReadonlyArray<TocItem>>(() => {
     const items: Array<TocItem> = []
     for (const s of sections) {
@@ -42,20 +47,22 @@ export function Lesson({
       }
     }
     if (problems.length > 0) {
-      items.push({ id: 'lesson-problems', title: 'Problems', depth: 1 })
+      items.push({ id: 'lesson-problems', title: problemsHeading, depth: 1 })
       for (const p of problems) {
-        items.push({ id: `problem-${p.id}`, title: p.title, depth: 2 })
+        items.push({ id: `problem-${p.id}`, title: p.title[locale], depth: 2 })
       }
     }
     return items
-  }, [sections, problems])
+  }, [sections, problems, locale, problemsHeading])
 
   return (
     <>
       <StickyLessonNav items={tocItems} variant="mobile" />
       <div className="mx-auto max-w-[74rem] px-4 sm:px-6 xl:grid xl:grid-cols-[minmax(0,46rem)_16rem] xl:justify-between xl:gap-14">
         <article className="mx-auto w-full max-w-[46rem] min-w-0 pt-10 xl:mx-0">
-          <p className="text-soft">Lesson {unit?.number} of 12</p>
+          <p className="text-soft">
+            {t(`Lección ${unit?.number} de 12`, `Lesson ${unit?.number} of 12`)}
+          </p>
           <h1 className="mt-1 text-[2rem] leading-tight sm:text-[2.5rem]">
             {unit?.title}
           </h1>
@@ -79,7 +86,9 @@ export function Lesson({
               id="lesson-problems"
               className="mt-14 scroll-mt-8 xl:scroll-mt-0"
             >
-              <h2 className="text-[1.55rem] leading-tight">Problems</h2>
+              <h2 className="text-[1.55rem] leading-tight">
+                {problemsHeading}
+              </h2>
               <ul className="mt-4 border-t border-line">
                 {problems.map((p) => (
                   <li
@@ -91,9 +100,9 @@ export function Lesson({
                       to={`/problems/${p.id}`}
                       className="block py-3 hover:underline"
                     >
-                      <span className="font-semibold">{p.title}</span>
+                      <span className="font-semibold">{p.title[locale]}</span>
                       <span className="block text-soft">
-                        <T>{p.summary}</T>
+                        <T>{p.summary[locale]}</T>
                       </span>
                     </Link>
                   </li>
@@ -102,25 +111,31 @@ export function Lesson({
             </section>
           )}
           <nav
-            aria-label="Lessons"
+            aria-label={t('Lecciones', 'Lessons')}
             className="mt-14 grid grid-cols-2 gap-x-6 border-t border-line-strong pt-5"
           >
             {previous === undefined ? (
               <span />
             ) : (
               <Link to={previous.path} className="hover:underline">
-                <span className="block text-[0.92rem] text-soft">Previous</span>
+                <span className="block text-[0.92rem] text-soft">
+                  {t('Anterior', 'Previous')}
+                </span>
                 <span className="font-semibold">{previous.title}</span>
               </Link>
             )}
             {next === undefined ? (
               <Link to="/problems" className="text-right hover:underline">
-                <span className="block text-[0.92rem] text-soft">Next</span>
-                <span className="font-semibold">Problems</span>
+                <span className="block text-[0.92rem] text-soft">
+                  {t('Siguiente', 'Next')}
+                </span>
+                <span className="font-semibold">{problemsHeading}</span>
               </Link>
             ) : (
               <Link to={next.path} className="text-right hover:underline">
-                <span className="block text-[0.92rem] text-soft">Next</span>
+                <span className="block text-[0.92rem] text-soft">
+                  {t('Siguiente', 'Next')}
+                </span>
                 <span className="font-semibold">{next.title}</span>
               </Link>
             )}
